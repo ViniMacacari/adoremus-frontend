@@ -1,9 +1,10 @@
 import { Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core'
 import { CommonModule, isPlatformBrowser } from '@angular/common'
 import { ActivatedRoute, RouterLink } from '@angular/router'
-import { DomSanitizer, SafeHtml, Title } from '@angular/platform-browser'
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser'
 import { Subscription } from 'rxjs'
 import { RequestService } from '../../services/requisicao/requisicao.service'
+import { SeoService } from '../../services/seo/seo.service'
 
 @Component({
   selector: 'app-blog-post',
@@ -16,7 +17,8 @@ import { RequestService } from '../../services/requisicao/requisicao.service'
 export class BlogPostComponent implements OnInit, OnDestroy {
   loadedAll = false
   post: any = null
-  safePostHtml: SafeHtml | null = null
+  // No navegador: HTML já limpo. No servidor: o HTML bruto, que o próprio Angular limpa ao inserir.
+  safePostHtml: SafeHtml | string | null = null
 
   categoryName = ''
   readingMinutes = 0
@@ -33,7 +35,7 @@ export class BlogPostComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private request: RequestService,
     private sanitizer: DomSanitizer,
-    private title: Title,
+    private seo: SeoService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -56,7 +58,6 @@ export class BlogPostComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscription?.unsubscribe()
     clearTimeout(this.copiedTimer)
-    this.title.setTitle('Adoremus')
   }
 
   async loadPost(slug: string): Promise<void> {
@@ -72,17 +73,24 @@ export class BlogPostComponent implements OnInit, OnDestroy {
     }
 
     if (this.post?.titulo) {
-      this.title.setTitle(`${this.post.titulo} - Adoremus`)
+      this.definirSeo(slug)
     }
 
-    // O texto é montado no navegador (a limpeza do HTML precisa do DOMParser)
-    if (this.post?.conteudo && isPlatformBrowser(this.platformId)) {
+    if (this.post?.conteudo) {
       let cleanHtml = this.post.conteudo
       cleanHtml = cleanHtml.replace(/&nbsp;/g, ' ')
       cleanHtml = cleanHtml.replace(/<p><\/p>/g, '<p><br></p>')
-      const sanitized = this.sanitizeHtml(cleanHtml)
-      this.safePostHtml = this.sanitizer.bypassSecurityTrustHtml(sanitized)
-      this.readingMinutes = this.estimateReadingMinutes(sanitized)
+
+      if (isPlatformBrowser(this.platformId)) {
+        const sanitized = this.sanitizeHtml(cleanHtml)
+        this.safePostHtml = this.sanitizer.bypassSecurityTrustHtml(sanitized)
+      } else {
+        // Na página gerada no build o texto também precisa estar no HTML (buscadores e IAs não rodam
+        // JavaScript). Aqui não há DOMParser: o texto vai como string e o Angular faz a limpeza padrão.
+        this.safePostHtml = cleanHtml
+      }
+
+      this.readingMinutes = this.estimateReadingMinutes(cleanHtml)
     }
 
     this.loadedAll = true
@@ -115,6 +123,29 @@ export class BlogPostComponent implements OnInit, OnDestroy {
     } catch {
       this.categoryName = ''
     }
+  }
+
+  // Título, descrição e dados estruturados do artigo, para buscadores e IAs
+  private definirSeo(slug: string): void {
+    const descricao = this.post.subtitulo || this.post.resumo || ''
+
+    this.seo.definir({
+      titulo: this.post.titulo,
+      descricao,
+      caminho: '/blog/' + slug,
+      tipo: 'article',
+      dadosEstruturados: {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: this.post.titulo,
+        description: descricao,
+        inLanguage: 'pt-BR',
+        datePublished: this.post.data_postagem,
+        author: { '@type': 'Person', name: this.post.autor },
+        publisher: { '@type': 'Organization', name: 'Adoremus', url: 'https://www.adoremus.com.br' },
+        mainEntityOfPage: 'https://www.adoremus.com.br/blog/' + slug
+      }
+    })
   }
 
   // Cerca de 200 palavras por minuto
