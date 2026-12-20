@@ -1,32 +1,200 @@
+$gold: #c8a951;
+$gold-bright: #e6cf86;
+$parchment: #ada886;
+$cream: #e9e2c4;
+$muted: #8f8a6d;
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
 .footer {
-    background: radial-gradient(ellipse at bottom,
-            #2d1f1f 0%,
-            #1a1111 100%);
-            
-    padding: 20px;
-    padding-left: 60px !important;
-    padding-right: 60px !important;
+    position: relative;
+    padding: 0 60px 28px;
 
-    h1 {
-        padding: 0 !important;
-        margin: 0 !important;
-        font-size: 25px;
-    }
-
-    hr {
-        color: #ada886;
-    }
+    background: radial-gradient(ellipse at top, #2a1212 0%, #170c0c 60%, #100808 100%);
 
     @media (max-width: 600px) {
-        padding-left: 20px !important;
-        padding-right: 20px !important;
+        padding: 0 20px 24px;
     }
 }
 
-.footer-link {
-    font-weight: normal !important;
-    font-style: normal !important;
+// Fio dourado com a cruz no centro
+.footer__ornamento {
+    display: flex;
+    align-items: center;
+    gap: 18px;
 
-    text-decoration: none;
+    transform: translateY(-50%);
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+    }
+
+    &::before {
+        background: linear-gradient(90deg, transparent, $gold);
+    }
+
+    &::after {
+        background: linear-gradient(90deg, $gold, transparent);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+        fill: $gold;
+    }
+}
+
+.footer__conteudo {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.1fr) 2fr;
+    gap: 48px 64px;
+
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 44px 0 52px;
+
+    @media (max-width: 900px) {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+}
+
+a {
     cursor: pointer;
+    text-decoration: none;
+}
+
+.footer__nome {
+    display: inline-block;
+
+    font-family: 'Caudex Bold', serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+
+    color: $cream;
+    transition: color 0.35s ease;
+
+    &:hover {
+        color: $gold-bright;
+    }
+}
+
+.footer__lema {
+    max-width: 300px;
+    margin: 14px 0 22px;
+
+    font-size: 1rem;
+    line-height: 1.7;
+    color: $parchment;
+
+    @media (max-width: 900px) {
+        margin-inline: auto;
+    }
+}
+
+.footer__latim {
+    margin: 0;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: 1.1rem;
+    color: $gold;
+}
+
+.footer__colunas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px 32px;
+
+    @media (max-width: 560px) {
+        grid-template-columns: 1fr;
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin-bottom: 11px;
+    }
+}
+
+.footer__titulo {
+    margin: 0 0 20px;
+
+    font-family: 'Caudex Regular', serif;
+    font-size: 0.76rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+
+    color: $gold;
+}
+
+.footer__link {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 2px;
+
+    font-family: 'Caudex Regular', serif;
+    font-size: 0.98rem;
+
+    color: $parchment;
+    transition: color 0.3s ease, transform 0.4s $ease-out;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+
+        background: $gold;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.45s $ease-out;
+    }
+
+    &:hover {
+        color: $gold-bright;
+
+        &::after {
+            transform: scaleX(1);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $gold-bright;
+        outline-offset: 4px;
+    }
+}
+
+.footer__base {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-top: 24px;
+
+    border-top: 1px solid rgba(173, 168, 134, 0.12);
+    text-align: center;
+
+    p {
+        margin: 0;
+
+        font-size: 0.82rem;
+        letter-spacing: 0.06em;
+        color: $muted;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
 }
