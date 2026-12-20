@@ -1,69 +1,73 @@
-<div class="container py-4">
-    <h2 class="mb-3 w-100 text-center">Novo Breviário</h2>
-
-    <div class="mb-3">
-        <label>Língua</label>
-        <input type="text" [(ngModel)]="language" placeholder="pt_BR">
-    </div>
-
-    <div class="mb-3">
-        <label>Cíclo Litúrgico</label>
-        <input type="number" [(ngModel)]="liturgicalCycle">
-    </div>
-
-    <div class="mb-3 d-flex gap-3">
-        <div class="w-50">
-            <label>Dia</label>
-            <input type="number" [(ngModel)]="day">
+<form class="form" (ngSubmit)="submit()">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
         </div>
-        <div class="w-50">
-            <label>Mês</label>
-            <input type="number" [(ngModel)]="month">
+        <p class="eyebrow">Liturgia das Horas</p>
+        <h1 class="head__title">Novo ofício</h1>
+    </header>
+
+    <div class="panel">
+        <div class="row">
+            <div class="field">
+                <label class="field__label" for="breviary-language">Língua</label>
+                <select id="breviary-language" class="field__input" name="language" [(ngModel)]="language">
+                    <option value="pt_BR">Português (pt_BR)</option>
+                    <option value="lt">Latim (lt)</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="breviary-cycle">Ciclo litúrgico</label>
+                <input id="breviary-cycle" class="field__input" type="number" name="liturgicalCycle"
+                    [(ngModel)]="liturgicalCycle" required>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="breviary-day">Dia</label>
+                <input id="breviary-day" class="field__input" type="number" min="1" max="31" name="day"
+                    [(ngModel)]="day" required>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="breviary-month">Mês</label>
+                <input id="breviary-month" class="field__input" type="number" min="1" max="12" name="month"
+                    [(ngModel)]="month" required>
+            </div>
         </div>
-    </div>
 
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Ofício de Leituras</label>
-        <quill-editor class="mb-4" [(ngModel)]="oficioLeitura" [style]="{height: '400px'}"></quill-editor>
-    </div>
+        <div class="field">
+            <span class="field__label" id="breviary-hours-label">Horas ({{ filledCount }} de {{ hours.length }} preenchidas)</span>
 
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Laudes</label>
-        <quill-editor class="mb-4" [(ngModel)]="laudes" [style]="{height: '400px'}"></quill-editor>
-    </div>
+            <div class="tabs" role="tablist" aria-labelledby="breviary-hours-label">
+                <button *ngFor="let hour of hours" type="button" class="tab" role="tab"
+                    [class.tab--active]="hour.key === currentHour" [class.tab--filled]="!!this[hour.key]"
+                    [attr.aria-selected]="hour.key === currentHour" (click)="currentHour = hour.key">
+                    {{ hour.name }}
+                </button>
+            </div>
 
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Tércia</label>
-        <quill-editor class="mb-4" [(ngModel)]="tercia" [style]="{height: '400px'}"></quill-editor>
-    </div>
+            <quill-editor class="editor" name="hourContent" [ngModel]="this[currentHour]"
+                (ngModelChange)="this[currentHour] = $event" style="--editor-height: 420px"
+                [attr.aria-label]="currentName" [placeholder]="'Texto de ' + currentName"></quill-editor>
+            <p class="field__hint">A bolinha na aba indica que aquela hora já tem texto.</p>
+        </div>
 
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Sexta</label>
-        <quill-editor class="mb-4" [(ngModel)]="sexta" [style]="{height: '400px'}"></quill-editor>
-    </div>
+        <div class="actions">
+            <button type="submit" class="btn-gold" [disabled]="!canSubmit">
+                <span *ngIf="loading" class="spinner" aria-hidden="true"></span>
+                {{ loading ? 'Enviando…' : 'Enviar' }}
+            </button>
+            <p *ngIf="!canSubmit && !loading" class="actions__hint">
+                Preencha ciclo, dia, mês e ao menos uma hora para enviar.
+            </p>
+        </div>
 
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Noa</label>
-        <quill-editor class="mb-4" [(ngModel)]="noa" [style]="{height: '400px'}"></quill-editor>
+        <p *ngIf="success" class="notice" role="status">Ofício cadastrado com sucesso.</p>
+        <p *ngIf="errorMessage" class="notice notice--error" role="alert">
+            Não foi possível cadastrar: {{ errorMessage }}
+        </p>
     </div>
-
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Vésperas</label>
-        <quill-editor class="mb-4" [(ngModel)]="vesperas" [style]="{height: '400px'}"></quill-editor>
-    </div>
-
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Completas</label>
-        <quill-editor class="mb-4" [(ngModel)]="completas" [style]="{height: '400px'}"></quill-editor>
-    </div>
-
-    <app-button [text]="'Submit'" (click)="submit()"></app-button>
-
-    <div *ngIf="success" class="alert alert-success mt-3">
-        Breviary inserted successfully.
-    </div>
-
-    <div *ngIf="errorMessage" class="alert alert-danger mt-3">
-        Error: {{ errorMessage }}
-    </div>
-</div>
+</form>
