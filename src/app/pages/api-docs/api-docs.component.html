@@ -1,0 +1,165 @@
+<!-- Texto com trechos em formato de código -->
+<ng-template #texto let-trechos>
+    <ng-container *ngFor="let trecho of trechos"><code *ngIf="trecho.codigo" class="inline">{{ trecho.texto }}</code><ng-container *ngIf="!trecho.codigo">{{ trecho.texto }}</ng-container></ng-container>
+</ng-template>
+
+<div class="docs">
+    <a class="docs__back" routerLink="/api"><span class="arrow arrow--left"></span> API</a>
+
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Documentação</p>
+        <h1 class="head__title">{{ nome || 'Adoremus API' }}</h1>
+
+        <div *ngIf="descricao.length" class="head__lead">
+            <p *ngFor="let paragrafo of descricao">
+                <ng-container *ngTemplateOutlet="texto; context: { $implicit: paragrafo }"></ng-container>
+            </p>
+        </div>
+    </header>
+
+    <!-- Carregando -->
+    <div *ngIf="carregando" class="skeleton" aria-busy="true" aria-label="Carregando a documentação">
+        <span *ngFor="let item of skeletons" class="sk"></span>
+    </div>
+
+    <div *ngIf="!carregando && falhou" class="message" role="alert">
+        <p>Não foi possível carregar a documentação agora.</p>
+        <a class="link" [href]="docsPage" target="_blank" rel="noopener">Abrir o arquivo no GitHub</a>
+    </div>
+
+    <ng-container *ngIf="!carregando && !falhou">
+        <!-- Resumo -->
+        <ul class="facts">
+            <li class="fact">
+                <span class="fact__label">Endereço base</span>
+                <code class="fact__value">{{ baseUrl }}</code>
+            </li>
+            <li class="fact">
+                <span class="fact__label">Rotas</span>
+                <span class="fact__value">{{ totalRotas }}</span>
+            </li>
+            <li class="fact">
+                <span class="fact__label">Formato</span>
+                <span class="fact__value">JSON</span>
+            </li>
+        </ul>
+
+        <div class="layout">
+            <!-- Índice -->
+            <nav class="index" aria-label="Grupos de rotas">
+                <p class="index__label">Rotas</p>
+                <ol class="index__list">
+                    <li *ngFor="let grupo of grupos">
+                        <a class="index__link" [class.index__link--active]="grupo.id === ativo" [href]="'#' + grupo.id"
+                            (click)="irPara(grupo.id, $event)">
+                            {{ grupo.nome }} <span class="index__count">{{ grupo.rotas.length }}</span>
+                        </a>
+                    </li>
+                    <li *ngIf="variaveis.length">
+                        <a class="index__link" [class.index__link--active]="ativo === 'variaveis'" href="#variaveis"
+                            (click)="irPara('variaveis', $event)">Valores de exemplo</a>
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="groups">
+                <section *ngFor="let grupo of grupos" class="group" [id]="grupo.id">
+                    <h2 class="group__title">{{ grupo.nome }}</h2>
+                    <p *ngFor="let paragrafo of grupo.descricao" class="group__lead">
+                        <ng-container *ngTemplateOutlet="texto; context: { $implicit: paragrafo }"></ng-container>
+                    </p>
+
+                    <article *ngFor="let rota of grupo.rotas" class="route" [id]="rota.id"
+                        [style.view-transition-name]="'docs-' + rota.id">
+                        <h3 class="route__name">{{ rota.nome }}</h3>
+
+                        <p class="route__path">
+                            <span class="method">{{ rota.metodo }}</span>
+                            <code>{{ rota.caminho }}</code>
+                        </p>
+
+                        <p *ngFor="let paragrafo of rota.descricao" class="route__text">
+                            <ng-container *ngTemplateOutlet="texto; context: { $implicit: paragrafo }"></ng-container>
+                        </p>
+
+                        <!-- Parâmetros -->
+                        <div *ngIf="rota.parametros.length" class="params">
+                            <p class="params__label">Parâmetros</p>
+                            <dl class="params__list">
+                                <ng-container *ngFor="let parametro of rota.parametros">
+                                    <dt>
+                                        <code class="inline">{{ parametro.nome }}</code>
+                                        <span class="params__where">{{ parametro.onde === 'caminho' ? 'no caminho' : 'na consulta (?)' }}</span>
+                                    </dt>
+                                    <dd>
+                                        <ng-container *ngTemplateOutlet="texto; context: { $implicit: parametro.descricao }"></ng-container>
+                                        <span *ngIf="parametro.exemplo" class="params__example">
+                                            Exemplo: <code class="inline">{{ parametro.exemplo }}</code>
+                                        </span>
+                                    </dd>
+                                </ng-container>
+                            </dl>
+                        </div>
+
+                        <!-- Exemplo -->
+                        <div class="example">
+                            <code class="example__url">{{ rota.exemplo }}</code>
+                            <div class="example__actions">
+                                <button type="button" class="example__btn" (click)="copiar(rota)" aria-live="polite">
+                                    {{ rota.copiado ? 'Copiado' : 'Copiar' }}
+                                </button>
+                                <button type="button" class="example__btn example__btn--run" (click)="enviar(rota)"
+                                    [disabled]="rota.enviando">
+                                    {{ rota.enviando ? 'Enviando…' : 'Enviar' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div *ngIf="rota.resposta || rota.falhou" class="response">
+                            <div class="response__top">
+                                <p class="params__label">Resposta</p>
+                                <button type="button" class="response__close" (click)="fecharResposta(rota)">Fechar</button>
+                            </div>
+                            <pre *ngIf="rota.resposta" class="response__code" tabindex="0"><code>{{ rota.resposta }}</code></pre>
+                            <p *ngIf="rota.cortada" class="response__note">… resposta cortada aqui para caber na tela.</p>
+                            <p *ngIf="rota.falhou" class="response__note" role="alert">
+                                Não foi possível fazer a chamada agora. Tente novamente em instantes.
+                            </p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Valores usados nos exemplos -->
+                <section *ngIf="variaveis.length" id="variaveis" class="group">
+                    <h2 class="group__title">Valores de exemplo</h2>
+                    <p class="group__lead">Os valores abaixo preenchem os exemplos desta página.</p>
+
+                    <div class="route">
+                        <dl class="params__list">
+                            <ng-container *ngFor="let variavel of variaveis">
+                                <dt>
+                                    <code class="inline">{{ variavel.chave }}</code>
+                                    <span class="params__where">{{ variavel.valor }}</span>
+                                </dt>
+                                <dd>
+                                    <ng-container *ngTemplateOutlet="texto; context: { $implicit: variavel.descricao }"></ng-container>
+                                </dd>
+                            </ng-container>
+                        </dl>
+                    </div>
+                </section>
+
+                <p class="source">
+                    Esta página é montada a partir do arquivo de documentação do repositório da API. Quando ele
+                    muda, a página muda junto.
+                    <a class="link" [href]="docsPage" target="_blank" rel="noopener">Ver o arquivo no GitHub</a>
+                </p>
+            </div>
+        </div>
+    </ng-container>
+</div>
