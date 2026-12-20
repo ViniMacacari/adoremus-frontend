@@ -1,46 +1,133 @@
-<div class="container">
-    <div class="d-flex flex-column align-items-center justify-content-center">
-        <h1 class="w-100 text-center mt-3 mb-1">Lectio Divina</h1>
-        <p class="text-center mb-0" style="max-width: 600px;">
-            A Lectio Divina é um modo de ler, meditar, contemplar e orar com a liturgia diária. A reflexão abaixo busca
-            auxiliar
-            o entendimento da palavra de Deus e não substitui a oração e contemplação pessoal do fiel.
-        </p>
-    </div>
-</div>
-
-<app-loader *ngIf="!loadedAll" class="w-100 d-flex justify-content-center my-3"></app-loader>
-
-<div *ngIf="loadedAll" class="d-flex flex-column justify-content-center container my-3">
-    <div #calendarContainer class="d-flex justify-content-center calendar-wrapper" style="position: relative;">
-        <div class="d-flex align-items-center justify-content-center gap-3">
-            <app-button (click)="toggleCalendar()"
-                [text]="selectedDate ? selectedDate.toLocaleDateString('pt-BR') : 'Selecionar data'"></app-button>
-
-            <app-button (click)="openGospelModal()"
-                [text]="'Ler passagem'"></app-button>
+<div class="lectio">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
         </div>
+        <p class="eyebrow">Lectio, meditatio, oratio, contemplatio</p>
+        <h1 class="head__title">Lectio Divina</h1>
+        <p class="head__lead">
+            A Lectio Divina é um modo de ler, meditar, contemplar e orar com a liturgia diária. A reflexão abaixo busca
+            auxiliar o entendimento da palavra de Deus e não substitui a oração e contemplação pessoal do fiel.
+        </p>
+    </header>
 
-        <div *ngIf="calendarVisible" class="calendar-popup p-3 rounded shadow">
-            <div class="calendar-header d-flex justify-content-between align-items-center mb-3">
-                <app-button [text]="'&lt;'" (click)="prevMonth()"></app-button>
-                <h5 class="mb-0 text-center">{{ monthName }} {{ currentYear }}</h5>
-                <app-button [text]="'&gt;'" (click)="nextMonth()"></app-button>
-            </div>
+    <!-- Os quatro passos -->
+    <ol class="steps" aria-label="Os quatro passos da Lectio Divina">
+        <li *ngFor="let step of steps; let i = index" class="step" [style.animation-delay.ms]="150 + i * 90">
+            <span class="step__latin">{{ step.latin }}</span>
+            <span class="step__name">{{ step.name }}</span>
+            <span class="step__text">{{ step.text }}</span>
+        </li>
+    </ol>
 
-            <div class="calendar-grid">
-                <div class="day-name" *ngFor="let d of weekDays">{{ d }}</div>
-                <div class="day-cell" *ngFor="let day of calendarDays" [class.inactive]="!day.active"
-                    [class.lectio]="day.hasLectio"
-                    [class.selected]="selectedDate && day.date && day.date.toDateString() === selectedDate.toDateString()"
-                    (click)="selectDate(day)">
-                    {{ day.date ? day.date.getDate() : '' }}
+    <!-- Carregando -->
+    <div *ngIf="!loadedAll" class="skeleton" aria-busy="true" aria-label="Carregando a reflexão">
+        <span class="sk sk--bar"></span>
+        <span class="sk sk--card"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line sk--short"></span>
+    </div>
+
+    <p *ngIf="loadedAll && failed" class="message" role="alert">
+        Não foi possível carregar a reflexão. Tente novamente em instantes.
+    </p>
+
+    <p *ngIf="loadedAll && !failed && !lectios.length" class="message" role="status">
+        Nenhuma reflexão disponível.
+    </p>
+
+    <ng-container *ngIf="loadedAll && selected as current">
+        <!-- Escolha da data -->
+        <div class="bar">
+            <button type="button" class="bar__arrow" (click)="select(previous)" [disabled]="!previous"
+                aria-label="Reflexão anterior" title="Reflexão anterior">
+                <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            </button>
+
+            <div #calendarContainer class="picker">
+                <button type="button" class="picker__button" (click)="toggleCalendar()"
+                    [attr.aria-expanded]="calendarVisible" aria-haspopup="dialog">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span class="picker__date">{{ current.date | date:"EEEE, d 'de' MMMM 'de' y" }}</span>
+                    <i class="fa-solid fa-angle-down picker__caret" [class.picker__caret--open]="calendarVisible"
+                        aria-hidden="true"></i>
+                </button>
+
+                <div class="popup" [class.popup--open]="calendarVisible" role="dialog"
+                    aria-label="Escolher a data da reflexão" [attr.aria-hidden]="!calendarVisible">
+                    <div class="popup__head">
+                        <button type="button" class="popup__nav" (click)="prevMonth()" [disabled]="!canGoPrevMonth"
+                            aria-label="Mês anterior"><i class="fa-solid fa-angle-left" aria-hidden="true"></i></button>
+                        <p class="popup__month">{{ monthName }} <span>{{ currentYear }}</span></p>
+                        <button type="button" class="popup__nav" (click)="nextMonth()" [disabled]="!canGoNextMonth"
+                            aria-label="Próximo mês"><i class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
+                    </div>
+
+                    <div class="popup__grid">
+                        <span class="popup__weekday" *ngFor="let d of weekDays" aria-hidden="true">{{ d }}</span>
+
+                        <ng-container *ngFor="let day of calendarDays">
+                            <span *ngIf="!day.date"></span>
+                            <button *ngIf="day.date" type="button" class="popup__day"
+                                [class.popup__day--selected]="day.lectio === current" [disabled]="!day.lectio"
+                                (click)="selectDate(day)"
+                                [attr.aria-label]="(day.date | date:'d \'de\' MMMM') + (day.lectio ? ' - ' + day.lectio.passagem : ' - sem reflexão')">
+                                {{ day.date.getDate() }}
+                            </button>
+                        </ng-container>
+                    </div>
+
+                    <p class="popup__note">Os dias em destaque têm reflexão.</p>
                 </div>
             </div>
+
+            <button type="button" class="bar__arrow" (click)="select(next)" [disabled]="!next"
+                aria-label="Próxima reflexão" title="Próxima reflexão">
+                <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            </button>
         </div>
-    </div>
 
-    <div *ngIf="safeLectioHtml" class="mt-4 ql-editor content-lectio" [innerHTML]="safeLectioHtml"></div>
+        <div class="reading" [class.reading--loading]="loading">
+            <!-- Evangelho -->
+            <section class="gospel" aria-labelledby="gospel-title">
+                <p class="eyebrow">Evangelho</p>
+                <h2 id="gospel-title" class="gospel__passage">{{ lectioToday.passagem }}</h2>
+                <p class="gospel__text">{{ lectioToday.texto }}</p>
+            </section>
+
+            <!-- Reflexão -->
+            <section class="reflection">
+                <div class="reflection__tools">
+                    <p class="eyebrow">Meditação</p>
+
+                    <div class="segmented" role="group" aria-label="Tamanho do texto">
+                        <button type="button" (click)="changeFont(-1)" [disabled]="fontStep === 0"
+                            aria-label="Diminuir o texto">A−</button>
+                        <button type="button" (click)="changeFont(1)" [disabled]="fontStep === fontSizes.length - 1"
+                            aria-label="Aumentar o texto">A+</button>
+                    </div>
+                </div>
+
+                <div *ngIf="safeLectioHtml" class="ql-editor content-lectio" [style.--lectio-size]="fontSizes[fontStep]"
+                    [innerHTML]="safeLectioHtml"></div>
+            </section>
+        </div>
+
+        <!-- Anterior / próxima -->
+        <nav class="pager" aria-label="Outras reflexões">
+            <button *ngIf="previous as item" type="button" class="pager__link" (click)="select(item)">
+                <span class="pager__hint"><span class="arrow arrow--left"></span> Anterior</span>
+                <span class="pager__name">{{ item.passagem }}</span>
+                <span class="pager__date">{{ item.date | date:"d 'de' MMMM" }}</span>
+            </button>
+            <button *ngIf="next as item" type="button" class="pager__link pager__link--next" (click)="select(item)">
+                <span class="pager__hint">Próxima <span class="arrow"></span></span>
+                <span class="pager__name">{{ item.passagem }}</span>
+                <span class="pager__date">{{ item.date | date:"d 'de' MMMM" }}</span>
+            </button>
+        </nav>
+    </ng-container>
 </div>
-
-<app-modal></app-modal>
