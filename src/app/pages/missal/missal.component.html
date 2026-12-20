@@ -1,23 +1,91 @@
-<app-loader *ngIf="!allLoaded" class="w-100 d-flex justify-content-center mt-3"></app-loader>
+<ng-template #lines let-lines>
+    <p *ngFor="let line of lines" class="line" [class.line--gap]="!line.text && !line.marker"
+        [class.line--response]="line.marker"><span *ngIf="line.marker" class="line__marker">{{ line.marker }}</span>{{ line.text }}</p>
+</ng-template>
 
-<div *ngIf="allLoaded" class="selected-prayer container mt-3">
-    <h2 class="w-100 text-center my-3">Missal Romano Rito Ordinário</h2>
-
-    <div class="mt-4 row">
-        <div class="col-md-6">
-            <h2 class="text-center traditional">Português</h2>
-            <div *ngFor="let block of missalData" class="mb-4">
-                <h4 class="title-missal traditional">{{ block.nome }}</h4>
-                <p>{{ block.texto_pt }}</p>
-            </div>
+<div class="missal">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
         </div>
+        <p class="eyebrow">Ordo Missae</p>
+        <h1 class="head__title">Missal Romano</h1>
+        <p class="head__lead">O Ordinário da Missa no Rito Ordinário, em português e em latim.</p>
+    </header>
 
-        <div class="col-md-6">
-            <h2 class="text-center traditional">Latim</h2>
-            <div *ngFor="let block of missalData" class="mb-4">
-                <h4 class="title-missal traditional">{{ block.nome }}</h4>
-                <p>{{ block.texto_latim }}</p>
-            </div>
-        </div>
+    <!-- Carregando -->
+    <div *ngIf="!allLoaded" class="skeleton" aria-busy="true" aria-label="Carregando o missal">
+        <span *ngFor="let item of skeletons" class="sk"></span>
     </div>
+
+    <p *ngIf="allLoaded && failed" class="message" role="alert">
+        Não foi possível carregar o missal. Tente novamente em instantes.
+    </p>
+
+    <ng-container *ngIf="allLoaded && sections.length">
+        <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Idioma">
+                <button type="button" class="segmented__both" [class.active]="view === 'ambos'"
+                    [attr.aria-pressed]="view === 'ambos'" (click)="setView('ambos')">Lado a lado</button>
+                <button type="button" [class.active]="view === 'pt'" [attr.aria-pressed]="view === 'pt'"
+                    (click)="setView('pt')">Português</button>
+                <button type="button" [class.active]="view === 'la'" [attr.aria-pressed]="view === 'la'"
+                    (click)="setView('la')">Latim</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Tamanho do texto">
+                <button type="button" (click)="changeFont(-1)" [disabled]="fontStep === 0"
+                    aria-label="Diminuir o texto">A−</button>
+                <button type="button" (click)="changeFont(1)" [disabled]="fontStep === fontSizes.length - 1"
+                    aria-label="Aumentar o texto">A+</button>
+            </div>
+        </div>
+
+        <div class="layout">
+            <!-- Índice -->
+            <nav class="index" aria-label="Partes da Missa">
+                <p class="index__label">Partes da Missa</p>
+                <ol class="index__list">
+                    <li *ngFor="let section of sections; let i = index">
+                        <a class="index__link" [class.index__link--active]="section.key === activeKey"
+                            [href]="'#' + section.key" (click)="goTo(section, $event)"
+                            [attr.aria-current]="section.key === activeKey ? 'true' : null">
+                            <span class="index__number" aria-hidden="true">{{ i + 1 }}</span>
+                            {{ section.title }}
+                        </a>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Texto -->
+            <div class="parts" [class.parts--single]="view !== 'ambos'" [style.--missal-size]="fontSizes[fontStep]">
+                <section *ngFor="let section of sections; let i = index" #sectionEl class="part" [id]="section.key"
+                    [style.view-transition-name]="'missal-' + section.key"
+                    [style.animation-delay.ms]="(i < 6 ? i : 6) * 70">
+                    <h2 class="part__title">{{ section.title }}</h2>
+
+                    <div *ngIf="section.options.length > 1" class="segmented part__options" role="group"
+                        [attr.aria-label]="'Escolher a ' + section.title">
+                        <button *ngFor="let option of section.options; let j = index" type="button"
+                            [class.active]="section.selected === j" [attr.aria-pressed]="section.selected === j"
+                            (click)="selectOption(section, j)">{{ option.short }}</button>
+                    </div>
+
+                    <div class="part__columns" *ngIf="section.options[section.selected] as block">
+                        <div *ngIf="view !== 'la'" class="part__column" lang="pt-BR">
+                            <p *ngIf="view === 'ambos'" class="part__lang">Português</p>
+                            <ng-container *ngTemplateOutlet="lines; context: { $implicit: block.pt }"></ng-container>
+                        </div>
+
+                        <div *ngIf="view !== 'pt'" class="part__column" lang="la">
+                            <p *ngIf="view === 'ambos'" class="part__lang">Latine</p>
+                            <ng-container *ngTemplateOutlet="lines; context: { $implicit: block.la }"></ng-container>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </ng-container>
 </div>
