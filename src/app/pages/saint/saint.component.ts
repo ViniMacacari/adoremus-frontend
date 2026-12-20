@@ -1,8 +1,9 @@
-import { Component } from '@angular/core'
+import { Component, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, RouterLink } from '@angular/router'
+import { Title } from '@angular/platform-browser'
+import { Subscription } from 'rxjs'
 import { RequestService } from '../../services/requisicao/requisicao.service'
-import { LoaderComponent } from "../../components/loader/loader.component"
 
 interface Saint {
   id?: number
@@ -18,48 +19,82 @@ interface Saint {
 @Component({
   selector: 'app-saint',
   standalone: true,
-  imports: [LoaderComponent, CommonModule],
+  imports: [CommonModule, RouterLink],
   providers: [RequestService],
   templateUrl: './saint.component.html',
   styleUrl: './saint.component.scss'
 })
-export class SaintComponent {
-  saint: Saint = {}
+export class SaintComponent implements OnInit, OnDestroy {
+  saint: Saint | null = null
   loadedAll: boolean = false
+  failed: boolean = false
   urlPublic: string = ''
+
+  // A imagem do santo pode não existir: nesse caso entra o emblema no lugar
+  imageFailed: boolean = false
+
+  private subscription?: Subscription
 
   constructor(
     private route: ActivatedRoute,
-    private request: RequestService
+    private request: RequestService,
+    private title: Title
   ) {
-    this.saint.id = Number(this.route.snapshot.paramMap.get('id') ?? 0)
     this.urlPublic = this.request.getPublic()
   }
 
-  async ngAfterViewInit(): Promise<void> {
-    setTimeout(async () => {
-      this.saint = await this.searchSaint(this.saint.id || 0)
-      this.loadedAll = true
-    }, 1)
+  ngOnInit(): void {
+    this.subscription = this.route.paramMap.subscribe(params => {
+      this.load(Number(params.get('id') ?? 0))
+    })
   }
 
-  async searchSaint(id: number): Promise<Saint> {
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe()
+    this.title.setTitle('Adoremus')
+  }
+
+  async load(id: number): Promise<void> {
+    this.loadedAll = false
+    this.imageFailed = false
+
     try {
-      const result = await this.request.get('/pessoas/santos?id=' + id)
-      console.log(result)
-      return {
-        id: result.dados[0].id,
-        name: result.dados[0].nome,
-        surname: result.dados[0].conhecido_como,
-        country: result.dados[0].nacionalidade,
-        birth: result.dados[0].nascimento,
-        martyr: result.dados[0].martir,
-        about: result.dados[0].origem,
-        history: result.dados[0].historia
-      }
+      this.saint = await this.searchSaint(id)
+      this.failed = false
     } catch (error: any) {
       console.error(error)
-      throw new Error('Erro')
+      this.saint = null
+      this.failed = true
     }
+
+    if (this.saint?.name) {
+      this.title.setTitle(`${this.saint.name} - Adoremus`)
+    }
+
+    this.loadedAll = true
+  }
+
+  async searchSaint(id: number): Promise<Saint | null> {
+    const result = await this.request.get('/pessoas/santos?id=' + id)
+    const data = result?.dados?.[0]
+
+    if (!data) {
+      return null
+    }
+
+    return {
+      id: data.id,
+      name: data.nome,
+      surname: data.conhecido_como,
+      country: data.nacionalidade,
+      birth: data.nascimento,
+      martyr: data.martir,
+      about: this.cleanText(data.origem),
+      history: this.cleanText(data.historia)
+    }
+  }
+
+  private cleanText(text: string | null | undefined): string {
+    return (text || '').replace(/\r/g, '').trim()
   }
 }
