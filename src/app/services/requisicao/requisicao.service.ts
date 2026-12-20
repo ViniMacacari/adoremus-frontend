@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core'
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http'
 import { Observable, throwError, firstValueFrom } from 'rxjs'
 import { catchError } from 'rxjs/operators'
+import { environment } from '../../../environments/environment'
 
 @Injectable()
 export class RequestService {
-  private url = 'https://api.adoremus.com.br'
-  // private url = 'http://localhost:2024'
+  private url = environment.apiUrl
 
   constructor(private http: HttpClient) { }
 
