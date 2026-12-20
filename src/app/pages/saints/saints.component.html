@@ -1,1 +1,74 @@
-<p>saints works!</p>
+<div class="saints">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Omnes Sancti et Sanctae Dei</p>
+        <h1 class="head__title">Santos</h1>
+        <p class="head__lead">Conheça a vida dos santos e peça a sua intercessão.</p>
+    </header>
+
+    <div class="search">
+        <i class="fa-solid fa-magnifying-glass search__icon" aria-hidden="true"></i>
+        <input #searchInput type="search" class="search__input" placeholder="Buscar santo pelo nome"
+            [value]="searchTerm" (input)="onSearchInput(searchInput.value)"
+            (keydown.enter)="onSearchInput(searchInput.value, true)" aria-label="Buscar santo pelo nome"
+            autocomplete="off">
+        <button *ngIf="searchTerm" type="button" class="search__clear"
+            (click)="searchInput.value = ''; onSearchInput('', true); searchInput.focus()" aria-label="Limpar busca">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Carregando -->
+    <div *ngIf="!allLoaded" class="grid" aria-busy="true" aria-label="Carregando os santos">
+        <span *ngFor="let item of skeletons" class="sk"></span>
+    </div>
+
+    <div *ngIf="allLoaded" class="list" [class.list--loading]="loading">
+        <div *ngIf="saints.length" class="grid">
+            <a *ngFor="let saint of saints; trackBy: trackById" class="card" [routerLink]="['/santo', saint.id]"
+                [style.view-transition-name]="'saint-card-' + saint.id">
+                <h2 class="card__title">{{ saint.name }}</h2>
+                <p *ngIf="saint.surname" class="card__surname">{{ saint.surname }}</p>
+                <p class="card__meta">
+                    <span *ngIf="saint.country">{{ saint.country }}</span>
+                    <span *ngIf="saint.martyr" class="card__martyr">Mártir</span>
+                </p>
+                <span class="card__go" aria-hidden="true">Conhecer <span class="arrow"></span></span>
+            </a>
+        </div>
+
+        <p *ngIf="!saints.length" class="message" role="status">
+            {{ failed
+            ? 'Não foi possível carregar os santos. Tente novamente em instantes.'
+            : (searchTerm ? 'Nenhum santo encontrado com esse nome. Tente escrever com os acentos.' : 'Nenhum santo cadastrado ainda.') }}
+        </p>
+
+        <!-- Paginação -->
+        <nav *ngIf="totalPages > 1" class="pagination" aria-label="Páginas">
+            <button type="button" class="page" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1"
+                aria-label="Página anterior">
+                <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            </button>
+
+            <button *ngIf="pagesToShow[0] > 1" type="button" class="page" (click)="changePage(1)">1</button>
+            <span *ngIf="pagesToShow[0] > 2" class="page__gap" aria-hidden="true">…</span>
+
+            <button *ngFor="let p of pagesToShow" type="button" class="page" [class.page--active]="p === currentPage"
+                [attr.aria-current]="p === currentPage ? 'page' : null" (click)="changePage(p)">{{ p }}</button>
+
+            <span *ngIf="pagesToShow[pagesToShow.length - 1] < totalPages - 1" class="page__gap"
+                aria-hidden="true">…</span>
+            <button *ngIf="pagesToShow[pagesToShow.length - 1] < totalPages" type="button" class="page"
+                (click)="changePage(totalPages)">{{ totalPages }}</button>
+
+            <button type="button" class="page" (click)="changePage(currentPage + 1)"
+                [disabled]="currentPage === totalPages" aria-label="Próxima página">
+                <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            </button>
+        </nav>
+    </div>
+</div>
