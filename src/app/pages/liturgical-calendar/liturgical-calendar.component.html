@@ -1,52 +1,140 @@
-<app-loader *ngIf="!allLoaded" class="w-100 d-flex align-items-center justify-content-center my-3"></app-loader>
+<div class="cal">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Annus liturgicus</p>
+        <h1 class="head__title">Calendário Litúrgico</h1>
+    </header>
 
-<div *ngIf="allLoaded" class="d-flex flex-column">
-    <h2 class="w-100 text-center my-3">Calendário Litúrgico</h2>
-
-    <div class="d-flex justify-content-center w-100 flex-wrap">
-        <div class="d-flex justify-content-center align-items-center gap-3 my-2 mx-5">
-            <div class="month-arrow pointer light" (click)="previousYear()">&lsaquo;</div>
-            <h4 class="mb-0 filter">{{ currentYear }}</h4>
-            <div class="month-arrow pointer light" (click)="nextYear()">&rsaquo;</div>
+    <!-- Navegação -->
+    <div class="nav">
+        <div class="nav__group">
+            <button type="button" class="nav__btn" (click)="previousYear()" aria-label="Ano anterior"
+                title="Ano anterior"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
+            <button type="button" class="nav__btn" (click)="previousMonth()" aria-label="Mês anterior"
+                title="Mês anterior"><i class="fa-solid fa-angle-left" aria-hidden="true"></i></button>
         </div>
 
-        <div class="d-flex justify-content-center align-items-center gap-3 my-2 mx-5">
-            <div class="month-arrow pointer light" (click)="previousMonth()">&lsaquo;</div>
-            <h3 class="mb-0 filter">{{ monthName }}</h3>
-            <div class="month-arrow pointer light" (click)="nextMonth()">&rsaquo;</div>
+        <p class="nav__title" aria-live="polite">
+            <span class="nav__month">{{ shownMonthName }}</span>
+            <span class="nav__year">{{ shownYear }}</span>
+        </p>
+
+        <div class="nav__group">
+            <button type="button" class="nav__btn" (click)="nextMonth()" aria-label="Próximo mês"
+                title="Próximo mês"><i class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
+            <button type="button" class="nav__btn" (click)="nextYear()" aria-label="Próximo ano"
+                title="Próximo ano"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
         </div>
+
+        <button type="button" class="nav__today" (click)="goToToday()"
+            [disabled]="isCurrentMonth && !failed">Hoje</button>
     </div>
 
-    <div class="calendar-grid my-3">
-        <div class="calendar-header">Dom</div>
-        <div class="calendar-header">Seg</div>
-        <div class="calendar-header">Ter</div>
-        <div class="calendar-header">Qua</div>
-        <div class="calendar-header">Qui</div>
-        <div class="calendar-header">Sex</div>
-        <div class="calendar-header">Sáb</div>
+    <p *ngIf="failed" class="error" role="alert">
+        Não foi possível carregar este mês.
+        <button type="button" class="error__retry" (click)="retry()">Tentar novamente</button>
+    </p>
 
-        <ng-container *ngFor="let week of calendarGrid">
-            <ng-container *ngFor="let day of week">
-                <div class="calendar-cell pointer" (click)="day ? modal.show(day): ''" [ngClass]="{
-                   'bg-preceito': day?.preceito,
-                   'bg-solene': day?.tipo === 'solenidade',
-                   'bg-festa': day?.tipo === 'festa',
-                   'bg-memoria': day?.tipo === 'memória',
-                   'bg-comum': day && !day.preceito && day.tipo === 'dia de semana'
-                 }">
-                    <div *ngIf="day" class="d-flex flex-column h-100">
-                        <small class="secondary pointer">{{ day.data | date: 'd' }}</small><br>
-                        <p class="mb-0 h-100 description pointer">{{ day.preceito ? day.descricao : day.descricao }}</p>
-                        <br>
-                        <p class="light info-primary pointer">{{ day.preceito ? 'Preceito' : day.tipo |
-                            capitalizeFirst}}</p>
-                        <div class="liturgical-flag pointer" [ngClass]="getLiturgicalColor(day?.tempo)"></div>
-                    </div>
+    <div class="layout">
+        <!-- Grade do mês -->
+        <div class="month" [class.month--loading]="loading && allLoaded">
+            <div class="month__weekdays" aria-hidden="true">
+                <span *ngFor="let weekday of weekdays">
+                    <span class="wd-short">{{ weekday.short }}</span><span class="wd-letter">{{ weekday.letter }}</span>
+                </span>
+            </div>
+
+            <div *ngIf="!allLoaded" class="month__grid" aria-busy="true" aria-label="Carregando o calendário">
+                <span *ngFor="let item of skeletons" class="sk"></span>
+            </div>
+
+            <div *ngIf="allLoaded" class="month__grid">
+                <ng-container *ngFor="let day of cells">
+                    <span *ngIf="!day" class="day day--empty"></span>
+
+                    <button *ngIf="day" type="button" class="day" [ngClass]="'day--' + day.rank"
+                        [class.day--today]="day.isToday" [class.day--selected]="day === selectedDay"
+                        [class.day--precept]="day.preceito" [style.--season]="day.seasonColor"
+                        (click)="selectDay(day)" [attr.aria-pressed]="day === selectedDay"
+                        [attr.aria-label]="day.dia + ' de ' + shownMonthName + ': ' + day.descricao + (day.preceito ? ' (dia de preceito)' : '')">
+                        <span class="day__top">
+                            <span class="day__number">{{ day.dia }}</span>
+                            <span *ngIf="day.isToday" class="day__today">Hoje</span>
+                            <svg *ngIf="day.preceito" class="day__precept" viewBox="0 0 24 22" focusable="false"
+                                aria-hidden="true">
+                                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                            </svg>
+                        </span>
+                        <span class="day__text">{{ day.descricao }}</span>
+                        <span *ngIf="day.rank !== 'feria'" class="day__rank">{{ day.rankLabel }}</span>
+                        <span class="day__dot" aria-hidden="true"></span>
+                    </button>
+                </ng-container>
+            </div>
+        </div>
+
+        <!-- Detalhes -->
+        <aside class="side" *ngIf="allLoaded">
+            <section *ngIf="selectedDay as day" class="detail" [style.--season]="day.seasonColor" aria-live="polite">
+                <div class="detail__date">
+                    <span class="detail__number">{{ day.dia }}</span>
+                    <span class="detail__when">
+                        <span class="detail__weekday">{{ day.diaSemana }}</span>
+                        <span>{{ shownMonthName }} de {{ shownYear }}</span>
+                    </span>
                 </div>
-            </ng-container>
-        </ng-container>
+
+                <h2 class="detail__title">{{ day.descricao }}</h2>
+
+                <ul class="detail__chips">
+                    <li *ngIf="day.tempo"><i class="chip-dot"></i>{{ day.tempo }}</li>
+                    <li>{{ day.rankLabel }}</li>
+                    <li *ngIf="day.preceito" class="chip--precept">Dia de preceito</li>
+                </ul>
+
+                <p *ngIf="day.preceito" class="detail__note">
+                    Neste dia os fiéis têm a obrigação de participar da Santa Missa.
+                </p>
+            </section>
+
+            <section *ngIf="highlights.length" class="highlights">
+                <h2 class="side__label">Solenidades e festas do mês</h2>
+                <ul>
+                    <li *ngFor="let day of highlights">
+                        <button type="button" class="highlight" [class.highlight--active]="day === selectedDay"
+                            (click)="selectDay(day)">
+                            <span class="highlight__day">{{ day.dia }}</span>
+                            <span class="highlight__body">
+                                <span class="highlight__name">{{ day.descricao }}</span>
+                                <span class="highlight__rank">{{ day.rankLabel }}{{ day.preceito ? ' · Preceito' : '' }}</span>
+                            </span>
+                        </button>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="legend">
+                <h2 class="side__label">Legenda</h2>
+                <ul>
+                    <li *ngFor="let item of legend">
+                        <i class="chip-dot" [style.background]="item.color"></i>{{ item.label }}
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 22" focusable="false" aria-hidden="true">
+                            <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                        </svg>
+                        Dia de preceito
+                    </li>
+                </ul>
+                <p class="legend__note">A cor indica o tempo litúrgico, não a cor própria de cada festa.</p>
+                <p class="legend__source">
+                    Calendário de acordo com o definido pela CNBB (Conferência Nacional dos Bispos do Brasil).
+                </p>
+            </section>
+        </aside>
     </div>
 </div>
-
-<app-modal-liturgical-info></app-modal-liturgical-info>
