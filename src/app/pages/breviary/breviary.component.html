@@ -1,60 +1,116 @@
-<div class="container">
-    <div class="d-flex flex-column align-items-center justify-content-center">
-        <h1 class="w-100 text-center mt-3 mb-1">Liturgia das Horas</h1>
-        <p class="text-center mb-0" style="max-width: 600px;">
-            Reze a Liturgia das Horas do dia {{ day }}, junto com toda a Santa Igreja!
-        </p>
-    </div>
-</div>
-
-<app-loader *ngIf="!loaded" class="w-100 d-flex justify-content-center my-3"></app-loader>
-
-<div *ngIf="loaded" class="d-flex flex-column justify-content-center container my-3">
-    <div #calendarContainer class="d-flex justify-content-center calendar-wrapper" style="position: relative;">
-        <div class="d-flex align-items-center justify-content-center gap-2">
-            <app-button [width]="'100%'" class="btn-hours" (click)="toggleCalendar()"
-                [text]="selectedDate ? selectedDate.toLocaleDateString('pt-BR') : 'Selecionar data'"></app-button>
-
-            <app-button [width]="'100%'" class="btn-hours" (click)="toggleLanguage()"
-                [text]="language === 'pt_BR' ? 'Portugês' : 'Latim'"></app-button>
+<div class="breviary">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
         </div>
+        <p class="eyebrow">Liturgia Horarum</p>
+        <h1 class="head__title">Liturgia das Horas</h1>
+        <p class="head__lead">Reze a Liturgia das Horas junto com toda a Santa Igreja!</p>
+    </header>
 
-        <div *ngIf="calendarVisible" class="calendar-popup p-3 rounded shadow">
-            <div class="calendar-header d-flex justify-content-between align-items-center mb-3">
-                <app-button [text]="'&lt;'" (click)="prevMonth()"></app-button>
-                <h5 class="mb-0 text-center">{{ monthName }} {{ currentYear }}</h5>
-                <app-button [text]="'&gt;'" (click)="nextMonth()"></app-button>
-            </div>
+    <!-- Carregando -->
+    <div *ngIf="!loaded" class="skeleton" aria-busy="true" aria-label="Carregando a Liturgia das Horas">
+        <span class="sk sk--bar"></span>
+        <span class="sk sk--tabs"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line sk--short"></span>
+    </div>
 
-            <div class="calendar-grid">
-                <div class="day-name" *ngFor="let d of weekDays">{{ d }}</div>
-                <div class="day-cell" *ngFor="let day of calendarDays"
-                    [class.inactive]="day.date.getMonth() !== currentMonth"
-                    [class.selected]="selectedDate && day.date.toDateString() === selectedDate.toDateString()"
-                    (click)="day.date.getMonth() === currentMonth && selectDate(day)">
-                    {{ day.date.getMonth() === currentMonth ? day.date.getDate() : '' }}
+    <ng-container *ngIf="loaded">
+        <!-- Escolha da data -->
+        <div class="bar">
+            <button type="button" class="bar__arrow" (click)="shiftDay(-1)" aria-label="Dia anterior"
+                title="Dia anterior">
+                <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            </button>
+
+            <div #calendarContainer class="picker">
+                <button type="button" class="picker__button" (click)="toggleCalendar()"
+                    [attr.aria-expanded]="calendarVisible" aria-haspopup="dialog">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span class="picker__date">{{ selectedDate | date:"EEEE, d 'de' MMMM 'de' y" }}</span>
+                    <i class="fa-solid fa-angle-down picker__caret" [class.picker__caret--open]="calendarVisible"
+                        aria-hidden="true"></i>
+                </button>
+
+                <div class="popup" [class.popup--open]="calendarVisible" role="dialog" aria-label="Escolher o dia"
+                    [attr.aria-hidden]="!calendarVisible">
+                    <div class="popup__head">
+                        <button type="button" class="popup__nav" (click)="prevMonth()" aria-label="Mês anterior">
+                            <i class="fa-solid fa-angle-left" aria-hidden="true"></i></button>
+                        <p class="popup__month">{{ monthName }} <span>{{ currentYear }}</span></p>
+                        <button type="button" class="popup__nav" (click)="nextMonth()" aria-label="Próximo mês">
+                            <i class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
+                    </div>
+
+                    <div class="popup__grid">
+                        <span class="popup__weekday" *ngFor="let d of weekDays" aria-hidden="true">{{ d }}</span>
+
+                        <ng-container *ngFor="let date of calendarDays">
+                            <span *ngIf="!date"></span>
+                            <button *ngIf="date" type="button" class="popup__day"
+                                [class.popup__day--selected]="isSelected(date)" (click)="selectDate(date)"
+                                [attr.aria-label]="date | date:'d \'de\' MMMM'">
+                                {{ date.getDate() }}
+                            </button>
+                        </ng-container>
+                    </div>
                 </div>
             </div>
+
+            <button type="button" class="bar__arrow" (click)="shiftDay(1)" aria-label="Próximo dia"
+                title="Próximo dia">
+                <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            </button>
         </div>
-    </div>
 
-    <div class="d-flex justify-content-center gap-2 flex-wrap mb-3 mt-3">
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('oficio_leitura', 'Ofício')"
-            [text]="'Ofício'"></app-button>
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('laudes', 'Laudes')"
-            [text]="'Laudes'"></app-button>
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('tercia', 'Tércia')"
-            [text]="'Tércia'"></app-button>
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('sexta', 'Sexta')"
-            [text]="'Sexta'"></app-button>
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('noa', 'Noa')" [text]="'Noa'"></app-button>
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('vesperas', 'Vésperas')"
-            [text]="'Vésperas'"></app-button>
-        <app-button [width]="'100%'" class="btn-hours" (click)="changePart('completas', 'Completas')"
-            [text]="'Completas'"></app-button>
-    </div>
+        <!-- Idioma, hoje e tamanho do texto -->
+        <div class="tools">
+            <div class="segmented" role="group" aria-label="Idioma">
+                <button type="button" [class.active]="language === 'pt_BR'" [attr.aria-pressed]="language === 'pt_BR'"
+                    (click)="setLanguage('pt_BR')">Português</button>
+                <button type="button" [class.active]="language === 'lt'" [attr.aria-pressed]="language === 'lt'"
+                    (click)="setLanguage('lt')">Latim</button>
+            </div>
 
-    <h3 class="text-center mt-4">{{ selectedTab }}</h3>
-    <div *ngIf="safeLiturgyHtml" class="mt-4 ql-editor content-lectio" [innerHTML]="safeLiturgyHtml"></div>
-    <p *ngIf="!safeLiturgyHtml" class="text-center">- Nenhum conteúdo encontrado -</p>
+            <div class="segmented" role="group" aria-label="Tamanho do texto">
+                <button type="button" (click)="changeFont(-1)" [disabled]="fontStep === 0"
+                    aria-label="Diminuir o texto">A−</button>
+                <button type="button" (click)="changeFont(1)" [disabled]="fontStep === fontSizes.length - 1"
+                    aria-label="Aumentar o texto">A+</button>
+            </div>
+
+            <button *ngIf="!isToday" type="button" class="tools__today" (click)="goToToday()">Hoje</button>
+        </div>
+
+        <!-- Horas -->
+        <div class="hours" role="tablist" aria-label="Horas canônicas">
+            <button *ngFor="let hour of hours" type="button" class="hour" role="tab"
+                [class.hour--active]="hour.part === currentPart" [attr.aria-selected]="hour.part === currentPart"
+                (click)="changePart(hour.part)">
+                <span class="hour__name">{{ hour.name }}</span>
+                <span class="hour__when">{{ hour.when }}</span>
+            </button>
+        </div>
+
+        <!-- Texto -->
+        <article class="office" [class.office--loading]="loading" role="tabpanel">
+            <header class="office__head">
+                <p class="eyebrow">{{ currentHour.latin }}</p>
+                <h2 class="office__title">{{ currentHour.name }}</h2>
+            </header>
+
+            <div *ngIf="safeLiturgyHtml" class="ql-editor content-lectio" [style.--lectio-size]="fontSizes[fontStep]"
+                [innerHTML]="safeLiturgyHtml"></div>
+
+            <p *ngIf="!safeLiturgyHtml" class="office__empty" role="status">
+                {{ failed
+                ? 'Não foi possível carregar a Liturgia das Horas. Tente novamente em instantes.'
+                : (liturgy ? 'Esta hora ainda não está disponível para este dia.' : 'A Liturgia das Horas deste dia ainda não está disponível.') }}
+            </p>
+        </article>
+    </ng-container>
 </div>
