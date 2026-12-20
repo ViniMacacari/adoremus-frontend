@@ -1,25 +1,42 @@
-<div class="d-flex flex-column">
-    <h2 class="w-100 text-center my-3">Mais opções</h2>
+<ng-template #body let-option>
+    <span *ngIf="option.icon" class="card__icon" [style.background-image]="'url(' + option.icon + ')'"
+        aria-hidden="true"></span>
+    <h2 class="card__title">{{ option.title }}</h2>
+    <p class="card__text">{{ option.description }}</p>
+    <span class="card__go" aria-hidden="true">{{ option.href ? 'Abrir' : 'Acessar' }} <span class="arrow"></span></span>
+</ng-template>
 
-    <div class="d-flex justify-content-center flex-wrap w-100">
-        <div class="card-more m-2 rosary pointer" (click)="externalNavigate('https://terco.adoremus.com.br')">
-            <h2 class="text-center pointer">Rezar o terço</h2>
+<div class="more">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
         </div>
+        <p class="eyebrow">Ora et labora</p>
+        <h1 class="head__title">Mais opções</h1>
+        <p class="head__lead">Tudo o que o Adoremus oferece para a sua vida de oração.</p>
+    </header>
 
-        <div class="card-more m-2 conscience pointer" (click)="navigate('/exame-de-consciencia')">
-            <h2 class="text-center pointer">Exame de consciência</h2>
-        </div>
-
-        <div class="card-more m-2 missal pointer" (click)="navigate('/missal')">
-            <h2 class="text-center pointer">Missal Rito Ordinário</h2>
-        </div>
-
-        <!-- <div class="card-more m-2 letter pointer" (click)="navigate('/documentos-magisteriais')">
-            <h2 class="text-center pointer">Docs. Magisteriais</h2>
-        </div> -->
-
-        <div class="card-more m-2 hours pointer" (click)="navigate('/liturgia-das-horas')">
-            <h2 class="text-center pointer">Liturgia das Horas</h2>
-        </div>
+    <div class="grid">
+        <ng-container *ngFor="let option of prayer; let i = index">
+            <a *ngIf="option.route" class="card" [routerLink]="option.route" [style.animation-delay.ms]="120 + i * 70">
+                <ng-container *ngTemplateOutlet="body; context: { $implicit: option }"></ng-container>
+            </a>
+            <a *ngIf="option.href" class="card" [href]="option.href" target="_blank" rel="noopener"
+                [style.animation-delay.ms]="120 + i * 70">
+                <ng-container *ngTemplateOutlet="body; context: { $implicit: option }"></ng-container>
+            </a>
+        </ng-container>
     </div>
+
+    <section class="project" aria-labelledby="project-title">
+        <h2 id="project-title" class="eyebrow project__label">O projeto</h2>
+
+        <div class="project__grid">
+            <a *ngFor="let option of project" class="card card--small" [routerLink]="option.route">
+                <ng-container *ngTemplateOutlet="body; context: { $implicit: option }"></ng-container>
+            </a>
+        </div>
+    </section>
 </div>
