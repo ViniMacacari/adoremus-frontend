@@ -10,6 +10,9 @@
     "serve:ssr:adoremus": "node dist/adoremus/server/server.mjs"
   },
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "dependencies": {
     "@angular/animations": "^18.2.0",
     "@angular/common": "^18.2.0",
