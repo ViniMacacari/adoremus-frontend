@@ -11,7 +11,10 @@
             Documentação e acesso às APIs do Adoremus para integrar conteúdos católicos em aplicações e sites.
         </p>
 
-        <a class="btn-gold" [href]="docsUrl" target="_blank" rel="noopener">Ver documentação</a>
+        <div class="head__actions">
+            <a class="btn-gold" routerLink="/api/documentacao">Ler a documentação</a>
+            <a class="btn-ghost" [href]="docsUrl" target="_blank" rel="noopener">Abrir no Postman</a>
+        </div>
     </header>
 
     <!-- Resumo -->
@@ -26,7 +29,7 @@
         </li>
         <li class="fact">
             <span class="fact__title">Sem limite mensal</span>
-            <span class="fact__text">Não há restrições de uso nem cota de requisições.</span>
+            <span class="fact__text">Sem cota por mês; só um teto de 100 requisições por minuto por IP.</span>
         </li>
     </ul>
 
@@ -119,7 +122,7 @@
         </div>
 
         <div class="text__actions">
-            <a class="btn-gold" [href]="docsUrl" target="_blank" rel="noopener">Ver documentação</a>
+            <a class="btn-gold" routerLink="/api/documentacao">Ler a documentação</a>
         </div>
     </section>
 </div>
