@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core'
 import { CommonModule } from '@angular/common'
+import { RouterLink } from '@angular/router'
 import { RequestService } from '../../services/requisicao/requisicao.service'
 import { RevealDirective } from '../../directives/reveal.directive'
 import { runViewTransition } from '../../utils/view-transition'
@@ -16,7 +17,7 @@ const MAX_LINES = 40
 @Component({
   selector: 'app-api',
   standalone: true,
-  imports: [CommonModule, RevealDirective],
+  imports: [CommonModule, RouterLink, RevealDirective],
   providers: [RequestService],
   templateUrl: './api.component.html',
   styleUrl: './api.component.scss'
