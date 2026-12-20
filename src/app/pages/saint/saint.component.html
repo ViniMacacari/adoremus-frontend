@@ -1,16 +1,81 @@
-<app-loader *ngIf="!loadedAll" class="w-100 d-flex justify-content-center my-3"></app-loader>
+<div class="saint">
+    <a class="back" routerLink="/santos"><span class="arrow"></span> Todos os santos</a>
 
-<div *ngIf="loadedAll" class="d-flex flex-column justify-content-center container my-3">
-    <div class="d-flex align-items-center justify-content-center saint-background">
-        <div class="saint-img">
-            <img src="{{urlPublic + '/santos/' + saint.id + '.png'}}" width="200px">
+    <!-- Carregando -->
+    <div *ngIf="!loadedAll" class="layout" aria-busy="true" aria-label="Carregando">
+        <span class="sk sk--portrait"></span>
+        <div class="skeleton">
+            <span class="sk sk--title"></span>
+            <span class="sk sk--subtitle"></span>
+            <span class="sk sk--line"></span>
+            <span class="sk sk--line"></span>
+            <span class="sk sk--line sk--short"></span>
         </div>
     </div>
 
-    <h2 class="text-center">{{ saint.name }}</h2>
-    <h5 class="text-center">Nascimento: {{ saint.birth | date:'dd/MM/y' }}</h5>
-    <h5 class="text-center mb-3">Nacionalidade: {{ saint.country }}</h5>
+    <div *ngIf="loadedAll && !saint" class="message" role="alert">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p>{{ failed ? 'Não foi possível carregar esta página. Tente novamente em instantes.' : 'Não encontramos este santo.' }}</p>
+        <a class="link" routerLink="/santos">Ver todos os santos</a>
+    </div>
 
-    <p>{{ saint.about }}</p>
-    <p>{{ saint.history }}</p>
+    <article *ngIf="loadedAll && saint as person" class="layout">
+        <!-- Retrato -->
+        <figure class="portrait">
+            <img *ngIf="!imageFailed" [src]="urlPublic + '/santos/' + person.id + '.png'" [alt]="person.name || ''"
+                (error)="imageFailed = true">
+
+            <div *ngIf="imageFailed" class="portrait__emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 22" focusable="false">
+                    <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                </svg>
+            </div>
+        </figure>
+
+        <div class="body">
+            <header class="head">
+                <p class="eyebrow">{{ person.martyr ? 'Sanguis martyrum' : 'Sancti Dei' }}</p>
+                <h1 class="head__title">{{ person.name }}</h1>
+                <p *ngIf="person.surname" class="head__surname">{{ person.surname }}</p>
+
+                <ul class="chips">
+                    <li *ngIf="person.country">
+                        <span class="chips__label">Nacionalidade</span>{{ person.country }}
+                    </li>
+                    <li *ngIf="person.birth">
+                        <span class="chips__label">Nascimento</span>{{ person.birth | date:"d 'de' MMMM 'de' y" }}
+                    </li>
+                    <li *ngIf="person.martyr" class="chips__martyr">Mártir</li>
+                </ul>
+            </header>
+
+            <section *ngIf="person.about" class="text">
+                <h2 class="text__title">Origem</h2>
+                <p class="text__body text__body--first">{{ person.about }}</p>
+            </section>
+
+            <section *ngIf="person.history" class="text">
+                <h2 class="text__title">História</h2>
+                <p class="text__body" [class.text__body--first]="!person.about">{{ person.history }}</p>
+            </section>
+
+            <p *ngIf="!person.about && !person.history" class="text__empty">
+                Ainda não temos a história deste santo por aqui.
+            </p>
+
+            <footer class="closing">
+                <div class="ornament" aria-hidden="true">
+                    <svg viewBox="0 0 24 22" focusable="false">
+                        <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                    </svg>
+                </div>
+                <p class="closing__line">{{ person.name }}, rogai por nós!</p>
+                <a class="link" routerLink="/santos">Ver outros santos</a>
+            </footer>
+        </div>
+    </article>
 </div>
