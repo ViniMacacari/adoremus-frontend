@@ -1,9 +1,420 @@
-p {
-    white-space: pre-line;
-    text-align: justify;
-    line-height: 1.8;
+@use '../../styles/theme' as *;
+
+$rubric: #d9675a;
+
+:host {
+    display: block;
 }
 
-.title-missal {
-    font-size: 1.8em;
+.missal {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 0 88px;
+
+    @media (max-width: 768px) {
+        padding: 32px 0 64px;
+    }
+}
+
+a,
+button {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button {
+    font-family: 'Caudex Regular', serif;
+}
+
+// ---------- Cabeçalho ----------
+
+.ornament {
+    @include ornament;
+    margin-bottom: 22px;
+}
+
+.eyebrow {
+    @include eyebrow;
+    margin: 0 0 14px;
+}
+
+.head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    margin-bottom: 32px;
+    animation: rise-in 0.8s $ease-out both;
+}
+
+.head__title {
+    margin: 0;
+
+    font-size: clamp(2rem, 4.4vw, 3.2rem);
+    line-height: 1.15;
+    color: $cream;
+}
+
+.head__lead {
+    max-width: 560px;
+    margin: 16px 0 0;
+
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: $parchment;
+}
+
+.skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.sk {
+    display: block;
+    height: 180px;
+    border-radius: 6px;
+
+    background: linear-gradient(90deg, rgba(173, 168, 134, 0.06) 25%, rgba(173, 168, 134, 0.15) 50%, rgba(173, 168, 134, 0.06) 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.6s linear infinite;
+}
+
+.message {
+    margin: 40px 0;
+    text-align: center;
+    font-size: 1.05rem;
+    color: $parchment;
+}
+
+// ---------- Controles ----------
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 20px;
+
+    margin-bottom: 32px;
+    animation: rise-in 0.8s $ease-out 0.1s both;
+}
+
+.segmented {
+    display: inline-flex;
+    border: 1px solid $hairline;
+    border-radius: 2px;
+    background: rgba(33, 8, 8, 0.6);
+
+    button {
+        @include focus-ring;
+
+        min-width: 46px;
+        padding: 10px 18px;
+
+        font-size: 0.74rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: $parchment;
+
+        background: transparent;
+        border: none;
+        transition: background-color 0.3s ease, color 0.3s ease;
+
+        &:not(:last-child) {
+            border-right: 1px solid $hairline;
+        }
+
+        &:hover:not(:disabled):not(.active) {
+            color: $gold-bright;
+            background: rgba(200, 169, 81, 0.08);
+        }
+
+        &.active {
+            color: #1b0f08;
+            background: linear-gradient(135deg, #b8953d, $gold-bright);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+    }
+
+    // Lado a lado só faz sentido em telas largas
+    @media (max-width: 767px) {
+        .segmented__both {
+            display: none;
+        }
+    }
+}
+
+// ---------- Estrutura ----------
+
+.layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: start;
+    gap: 36px;
+
+    // Em bloco, para o índice continuar preso no topo por toda a página
+    @media (max-width: 992px) {
+        display: block;
+    }
+}
+
+// ---------- Índice ----------
+
+.index {
+    position: sticky;
+    top: 84px;
+    z-index: 4;
+
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 20px 14px 20px 18px;
+
+    border: 1px solid rgba(173, 168, 134, 0.14);
+    border-radius: 6px;
+    background: rgba(23, 12, 12, 0.7);
+
+    animation: rise-in 0.8s $ease-out 0.16s both;
+}
+
+.index__label {
+    @include eyebrow;
+
+    margin: 0 0 14px;
+    font-size: 0.7rem;
+}
+
+.index__list {
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+
+    li {
+        display: block !important;
+
+        &::marker {
+            content: none;
+        }
+    }
+}
+
+.index__link {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+
+    padding: 7px 10px;
+
+    font-family: 'Caudex Regular', serif;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    color: $parchment;
+
+    border-left: 2px solid transparent;
+    transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+
+    &:hover {
+        color: $gold-bright;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $gold-bright;
+        outline-offset: -2px;
+    }
+
+    &--active {
+        color: $gold-bright;
+        border-left-color: $gold;
+        background: linear-gradient(90deg, rgba(200, 169, 81, 0.12), transparent);
+    }
+}
+
+.index__number {
+    flex: none;
+    width: 18px;
+
+    font-size: 0.72rem;
+    text-align: right;
+    color: $muted;
+    cursor: inherit;
+}
+
+// Celular e tablet: o índice vira uma faixa horizontal presa no topo
+@media (max-width: 992px) {
+    .index {
+        top: 60px;
+        margin: 0 -20px;
+        padding: 0;
+        max-height: none;
+        overflow: visible;
+
+        border: none;
+        border-bottom: 1px solid $hairline;
+        border-radius: 0;
+        margin-bottom: 20px;
+        background: rgba(19, 11, 11, 0.95);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .index__label {
+        display: none;
+    }
+
+    .index__list {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 0 16px !important;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .index__link {
+        padding: 13px 10px;
+        white-space: nowrap;
+
+        border-left: none;
+        border-bottom: 2px solid transparent;
+
+        &--active {
+            border-bottom-color: $gold;
+            background: none;
+        }
+    }
+
+    .index__number {
+        display: none;
+    }
+}
+
+// ---------- Partes ----------
+
+.parts {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    &--single {
+        max-width: 720px;
+        width: 100%;
+        margin: 0 auto;
+    }
+}
+
+.part {
+    scroll-margin-top: 88px;
+    padding: 32px clamp(18px, 4vw, 44px) 36px;
+
+    border: 1px solid $hairline;
+    border-radius: 6px;
+    background: radial-gradient(ellipse at top, rgba(60, 19, 19, 0.7) 0%, rgba(33, 8, 8, 0.9) 70%);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+
+    animation: rise-in 0.7s $ease-out both;
+
+    @media (max-width: 992px) {
+        scroll-margin-top: 124px;
+    }
+}
+
+.part__title {
+    margin: 0 0 22px;
+    text-align: center;
+
+    font-family: 'Cloister', 'Caudex Bold', serif;
+    font-size: clamp(1.8rem, 3.6vw, 2.3rem);
+    line-height: 1.2;
+    color: $gold-bright;
+}
+
+.part__options {
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 26px;
+}
+
+.part__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 clamp(24px, 4vw, 48px);
+
+    .parts--single & {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (max-width: 767px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+}
+
+.part__column + .part__column {
+    padding-left: clamp(24px, 4vw, 48px);
+    border-left: 1px solid $hairline;
+
+    @media (max-width: 767px) {
+        padding-left: 0;
+        padding-top: 28px;
+        border-left: none;
+        border-top: 1px solid $hairline;
+    }
+}
+
+.part__lang {
+    @include eyebrow;
+
+    margin: 0 0 16px;
+    font-size: 0.7rem;
+}
+
+.line {
+    margin: 0;
+
+    font-size: var(--missal-size, 1.12rem);
+    line-height: 1.85;
+    color: $cream;
+
+    transition: font-size 0.3s ease;
+
+    // Linha em branco entre trechos
+    &--gap {
+        height: 0.9em;
+    }
+
+    // Respostas e versículos: recuo na continuação, com o sinal em vermelho (rubrica)
+    &--response {
+        padding-left: 1.7em;
+        text-indent: -1.7em;
+    }
+}
+
+.line__marker {
+    display: inline-block;
+    width: 1.7em;
+    text-indent: 0;
+
+    font-size: inherit;
+    color: $rubric;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+    }
 }
