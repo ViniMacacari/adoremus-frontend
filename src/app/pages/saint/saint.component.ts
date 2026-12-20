@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { ActivatedRoute, RouterLink } from '@angular/router'
-import { Title } from '@angular/platform-browser'
 import { Subscription } from 'rxjs'
 import { RequestService } from '../../services/requisicao/requisicao.service'
+import { SeoService } from '../../services/seo/seo.service'
 
 interface Saint {
   id?: number
@@ -38,7 +38,7 @@ export class SaintComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private request: RequestService,
-    private title: Title
+    private seo: SeoService
   ) {
     this.urlPublic = this.request.getPublic()
   }
@@ -51,7 +51,6 @@ export class SaintComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscription?.unsubscribe()
-    this.title.setTitle('Adoremus')
   }
 
   async load(id: number): Promise<void> {
@@ -68,7 +67,11 @@ export class SaintComponent implements OnInit, OnDestroy {
     }
 
     if (this.saint?.name) {
-      this.title.setTitle(`${this.saint.name} - Adoremus`)
+      this.seo.definir({
+        titulo: this.saint.name,
+        descricao: (this.saint.about || this.saint.surname || 'Vida e história do santo.').slice(0, 300),
+        caminho: '/santo/' + id
+      })
     }
 
     this.loadedAll = true
