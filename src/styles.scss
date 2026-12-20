@@ -9,8 +9,28 @@
 }
 
 @font-face {
+    font-family: 'Caudex Italic';
+    src: url('/fonts/caudex-italic.ttf');
+    font-display: swap;
+}
+
+@font-face {
     font-family: 'Cloister';
     src: url('/fonts/cloister.ttf');
+}
+
+// Animação de entrada ao rolar a página (diretiva appReveal)
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: opacity, transform;
+
+    &.reveal--in {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 * {
@@ -263,4 +283,118 @@ ol li::marker {
 
 ::-webkit-scrollbar-thumb:hover {
     background-color: #9f9200;
+}
+// ---------- Transições de layout (View Transitions) ----------
+// Usadas quando algo muda de tamanho ou de posição (filtro, troca de idioma etc.).
+// Só os elementos com nome participam; o resto da página continua vivo durante a animação.
+
+:root {
+    view-transition-name: none;
+}
+
+// O menu e o rodapé participam para o rodapé deslizar junto e o menu continuar por cima de tudo
+app-menu {
+    view-transition-name: site-menu;
+}
+
+app-footer {
+    display: block;
+    view-transition-name: site-footer;
+}
+
+::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Quem entra surge de leve; quem sai some rápido
+::view-transition-new(*):only-child {
+    animation: vt-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(*):only-child {
+    animation: vt-leave 0.22s ease both;
+}
+
+// A moldura da oração estica até o novo tamanho
+::view-transition-old(prayer-page),
+::view-transition-new(prayer-page) {
+    height: 100%;
+}
+
+// O texto não é esticado: só troca de lugar e faz a passagem de um para o outro
+::view-transition-old(prayer-column-pt),
+::view-transition-new(prayer-column-pt),
+::view-transition-old(prayer-column-la),
+::view-transition-new(prayer-column-la) {
+    width: auto;
+    height: auto;
+}
+
+@keyframes vt-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+}
+
+@keyframes vt-leave {
+    to {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+// Durante uma transição a página continua clicável
+::view-transition {
+    pointer-events: none;
+}
+
+// Calendário: o mês desliza para o lado na troca
+::view-transition-group(calendar-month) {
+    overflow: clip;
+}
+
+html[data-cal-dir='next']::view-transition-old(calendar-month) {
+    animation: cal-out-left 0.3s ease both;
+}
+
+html[data-cal-dir='next']::view-transition-new(calendar-month) {
+    animation: cal-in-right 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-cal-dir='prev']::view-transition-old(calendar-month) {
+    animation: cal-out-right 0.3s ease both;
+}
+
+html[data-cal-dir='prev']::view-transition-new(calendar-month) {
+    animation: cal-in-left 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cal-out-left {
+    to {
+        opacity: 0;
+        transform: translateX(-60px);
+    }
+}
+
+@keyframes cal-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(60px);
+    }
+}
+
+@keyframes cal-out-right {
+    to {
+        opacity: 0;
+        transform: translateX(60px);
+    }
+}
+
+@keyframes cal-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(-60px);
+    }
 }
