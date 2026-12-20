@@ -1,14 +1,380 @@
-.saint-img {
+@use '../../styles/theme' as *;
+
+$martyr: #d9675a;
+
+:host {
+    display: block;
+}
+
+.saint {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 0 88px;
+
+    @media (max-width: 768px) {
+        padding: 32px 0 64px;
+    }
+}
+
+a {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.ornament {
+    @include ornament;
+}
+
+.eyebrow {
+    @include eyebrow;
+    margin: 0 0 14px;
+}
+
+.link {
+    @include underline-link;
+    font-size: 1rem;
+}
+
+.back {
+    @include underline-link;
+
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+
+    .arrow {
+        position: relative;
+        display: inline-block;
+        width: 18px;
+        height: 1px;
+        margin-right: 6px;
+        vertical-align: middle;
+
+        background: currentColor;
+        transform: scaleX(-1);
+        transition: transform 0.35s $ease-out;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: 0;
+            width: 7px;
+            height: 7px;
+
+            border-top: 1px solid currentColor;
+            border-right: 1px solid currentColor;
+            transform: rotate(45deg);
+        }
+    }
+
+    &:hover .arrow {
+        transform: scaleX(-1) translateX(5px);
+    }
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(32px, 6vw, 72px);
+
+    @media (max-width: 860px) {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 36px;
+    }
+}
+
+// ---------- Retrato ----------
+
+.portrait {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    margin: 12px 0 0;
+    aspect-ratio: 4 / 5;
+
+    // Arco, como um nicho de altar
+    border-radius: 999px 999px 4px 4px;
+    background: radial-gradient(ellipse at top, rgba(72, 22, 22, 0.9) 0%, rgba(26, 9, 9, 0.95) 75%);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+
+    animation: rise-in 0.9s $ease-out both;
+
+    // Moldura dourada em volta
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -12px;
+
+        border: 1px solid rgba(200, 169, 81, 0.45);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+
+        border-radius: inherit;
+        box-shadow: inset 0 0 60px rgba(13, 7, 6, 0.7);
+        pointer-events: none;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+    }
+
+    @media (min-width: 861px) {
+        position: sticky;
+        top: 100px;
+    }
+
+    @media (max-width: 860px) {
+        max-width: 240px;
+    }
+}
+
+.portrait__emblem {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
 
-    padding: 10x;
-    margin: 10px;
-    border-radius: 100%;
+    svg {
+        width: 30%;
+        fill: $gold;
+        opacity: 0.7;
+        filter: drop-shadow(0 0 24px rgba(230, 207, 134, 0.35));
+        animation: emblem-glow 5s ease-in-out infinite;
+    }
+}
 
-    width: 320px;
-    height: 320px;
+// ---------- Cabeçalho ----------
 
-    background-color: rgb(255, 255, 255, .05);
+.head {
+    margin-bottom: 40px;
+    animation: rise-in 0.8s $ease-out 0.12s both;
+
+    @media (max-width: 860px) {
+        text-align: center;
+    }
+}
+
+.head__title {
+    margin: 0;
+
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    line-height: 1.15;
+    color: $cream;
+}
+
+.head__surname {
+    margin: 12px 0 0;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: 1.3rem;
+    color: $gold-bright;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 860px) {
+        justify-content: center;
+    }
+
+    li {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 7px 14px;
+
+        font-size: 0.95rem;
+        color: $cream;
+
+        border: 1px solid rgba(173, 168, 134, 0.22);
+        border-radius: 2px;
+        background: rgba(33, 8, 8, 0.6);
+    }
+}
+
+.chips__label {
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: $muted;
+}
+
+.chips .chips__martyr {
+    font-size: 0.74rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: $martyr;
+    border-color: rgba(217, 103, 90, 0.5);
+}
+
+// ---------- Texto ----------
+
+.text {
+    margin-bottom: 36px;
+    animation: rise-in 0.8s $ease-out 0.24s both;
+}
+
+.text__title {
+    @include eyebrow;
+
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid $hairline;
+}
+
+.text__body {
+    margin: 0;
+
+    font-size: 1.1rem;
+    line-height: 1.85;
+    white-space: pre-line;
+    color: $parchment;
+
+    // Capitular, como nos missais antigos
+    &--first::first-letter {
+        float: left;
+        margin: 0.08em 0.12em 0 0;
+
+        font-family: 'Caudex Bold', serif;
+        font-size: 3.1em;
+        line-height: 0.85;
+        color: $gold;
+    }
+}
+
+.text__empty {
+    margin: 0 0 36px;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: 1.1rem;
+    color: $parchment;
+
+    @media (max-width: 860px) {
+        text-align: center;
+    }
+}
+
+// ---------- Fecho ----------
+
+.closing {
+    margin-top: 52px;
+    text-align: center;
+}
+
+.closing__line {
+    margin: 22px 0 20px;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+    line-height: 1.5;
+    color: $cream;
+}
+
+// ---------- Carregando / erro ----------
+
+.skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.sk {
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+
+    background: linear-gradient(90deg, rgba(173, 168, 134, 0.06) 25%, rgba(173, 168, 134, 0.15) 50%, rgba(173, 168, 134, 0.06) 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.6s linear infinite;
+
+    &--portrait {
+        max-width: 320px;
+        aspect-ratio: 4 / 5;
+        border-radius: 999px 999px 4px 4px;
+
+        @media (max-width: 860px) {
+            max-width: 240px;
+        }
+    }
+
+    &--title {
+        width: 70%;
+        height: 52px;
+    }
+
+    &--subtitle {
+        width: 40%;
+        height: 22px;
+        margin-bottom: 28px;
+    }
+
+    &--line {
+        height: 16px;
+    }
+
+    &--short {
+        width: 55%;
+    }
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+
+    padding: 40px 0;
+    text-align: center;
+
+    p {
+        margin: 0;
+        font-size: 1.1rem;
+        color: $parchment;
+    }
+}
+
+@keyframes emblem-glow {
+
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
