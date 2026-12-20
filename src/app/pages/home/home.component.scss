@@ -1,127 +1,1274 @@
-.top-content {
+@use 'sass:math';
+
+$gold: #c8a951;
+$gold-bright: #e6cf86;
+$parchment: #ada886;
+$cream: #e9e2c4;
+$muted: #8f8a6d;
+$wine: #210808;
+$wine-light: #300f0f;
+$ink: #130b0b;
+$hairline: rgba(200, 169, 81, 0.22);
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+:host {
+    display: block;
+}
+
+.home {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 0 72px;
+
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    gap: 104px;
 
-    @media (max-width: 1122px) {
-        flex-direction: column;
+    @media (max-width: 768px) {
+        gap: 72px;
+        padding-top: 16px;
+    }
+}
+
+// ---------- Elementos comuns ----------
+
+a,
+button {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.eyebrow {
+    margin: 0 0 14px;
+
+    font-family: 'Caudex Regular', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+
+    color: $gold;
+}
+
+.section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    margin-bottom: 44px;
+}
+
+.section-title {
+    margin: 0;
+
+    font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+    line-height: 1.15;
+    text-align: center;
+
+    color: $cream;
+}
+
+.section-lead {
+    max-width: 620px;
+    margin: 16px 0 0;
+
+    font-size: 1.08rem;
+    line-height: 1.7;
+
+    color: $parchment;
+}
+
+.ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+
+    width: 100%;
+    margin-bottom: 22px;
+
+    &::before,
+    &::after {
+        content: '';
+        width: min(120px, 22vw);
+        height: 1px;
     }
 
-    .presentation {
-        width: 50%;
-        height: 400px;
-
-        background-image: url('/img/top-content-home.png');
-        background-size: cover;
-        background-position: top;
-        background-repeat: no-repeat;
-
-        padding: 40px;
-        border-radius: 30px;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-
-        h1 {
-            font-size: 3.5em;
-        }
-
-        @media (max-width: 1122px) {
-            width: 100%;
-            height: 300px;
-            padding: 20px;
-
-            h1 {
-                font-size: 2.5em;
-            }
-        }
-
-        @media (max-width: 600px) {
-            h1 {
-                font-size: 1.8em;
-            }
-
-            h2 {
-                font-size: 1.5em !important;
-            }
-        }
+    &::before {
+        background: linear-gradient(90deg, transparent, $gold);
     }
 
-    .presentation-liturgy-day {
-        height: 400px;
+    &::after {
+        background: linear-gradient(90deg, $gold, transparent);
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: $gold;
+    }
+}
+
+.btn-gold,
+.btn-ghost {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 30px;
+    overflow: hidden;
+
+    font-family: 'Caudex Bold', serif;
+    font-size: 0.86rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+
+    border-radius: 2px;
+    transition: transform 0.35s $ease-out, box-shadow 0.35s $ease-out, background-color 0.35s ease,
+        color 0.35s ease, border-color 0.35s ease;
+
+    &:focus-visible {
+        outline: 2px solid $gold-bright;
+        outline-offset: 4px;
+    }
+
+    &:active {
+        transform: translateY(0) scale(0.98);
+    }
+}
+
+.btn-gold {
+    color: #1b0f08;
+    background: linear-gradient(135deg, #b8953d 0%, $gold-bright 50%, #b8953d 100%);
+    background-size: 200% 100%;
+    border: 1px solid $gold-bright;
+    box-shadow: 0 8px 26px rgba(200, 169, 81, 0.18);
+
+    // Brilho que atravessa o botão
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -80%;
         width: 50%;
+        height: 100%;
 
-        padding: 40px;
-        border-radius: 30px;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.7s $ease-out;
+    }
 
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+    &:hover {
+        color: #1b0f08;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 34px rgba(200, 169, 81, 0.32);
 
-        background-image:
-            url('/img/church.png'),
-            radial-gradient(circle at center top, #300f0f 0%, #210808 80%);
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-
-        @media (max-width: 1122px) {
-            width: 100%;
-            padding: 20px;
-
-            h1 {
-                font-size: 2.5em;
-            }
-        }
-
-        h2 {
-            font-size: 2.5em;
+        &::after {
+            left: 130%;
         }
     }
 }
 
-.medium-content {
-    .rows-actions {
-        height: 100%;
+.btn-ghost {
+    color: $cream;
+    background: rgba(19, 11, 11, 0.35);
+    border: 1px solid rgba(200, 169, 81, 0.55);
+    backdrop-filter: blur(4px);
 
-        background-color: #210808;
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
+    &:hover {
+        color: $gold-bright;
+        background: rgba(200, 169, 81, 0.1);
+        border-color: $gold-bright;
+        transform: translateY(-2px);
+    }
+}
 
-        border-radius: 20px;
+.link-arrow {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 4px;
 
-        transition: transform 0.1s ease-in-out,
-            box-shadow 0.1s ease-in-out;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    font-family: 'Caudex Regular', serif;
+    font-size: 0.98rem;
+    letter-spacing: 0.04em;
 
-        &.calendar {
-            background-image:
-                url('/img/calendar.png'),
-                radial-gradient(circle at center top, #300f0f 0%, #210808 80%);
-        }
+    color: $gold;
+    transition: color 0.3s ease;
 
-        &.bible {
-            background-image:
-                url('/img/bible.png'),
-                radial-gradient(circle at center top, #300f0f 0%, #210808 80%);
-        }
+    &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
 
-        &:hover {
-            transform: scale(1.03);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-        }
+        background: $gold;
+        transform: scaleX(0.35);
+        transform-origin: left;
+        transition: transform 0.45s $ease-out;
+    }
 
-        @media (max-width: 768px) {
-            width: 100%;
+    &:hover {
+        color: $gold-bright;
+
+        &::after {
+            transform: scaleX(1);
         }
     }
 
-    .saint-benedict {
-        height: 200px !important;
-        width: 200px !important;
+    &:focus-visible {
+        outline: 2px solid $gold-bright;
+        outline-offset: 4px;
+    }
+}
 
-        border-radius: 20px;
+.arrow {
+    position: relative;
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    margin-left: 6px;
+    vertical-align: middle;
+
+    background: currentColor;
+    transition: transform 0.35s $ease-out;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: -3px;
+        right: 0;
+        width: 7px;
+        height: 7px;
+
+        border-top: 1px solid currentColor;
+        border-right: 1px solid currentColor;
+        transform: rotate(45deg);
+    }
+}
+
+// ---------- Abertura ----------
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+
+    min-height: clamp(480px, 76vh, 680px);
+    padding: 64px clamp(28px, 6vw, 88px);
+
+    border-radius: 6px;
+    background: #0d0706;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+.hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -4;
+
+    background-image: url('/img/top-content-home.png');
+    background-size: cover;
+    background-position: 72% 35%;
+
+    animation: hero-zoom 26s ease-in-out infinite alternate;
+}
+
+// Luz que "respira" sobre a hóstia
+.hero__light {
+    position: absolute;
+    top: -20%;
+    right: -6%;
+    z-index: -3;
+
+    width: 62%;
+    height: 110%;
+
+    background: radial-gradient(ellipse at center, rgba(255, 226, 160, 0.3) 0%, rgba(255, 200, 110, 0.1) 35%, transparent 65%);
+    mix-blend-mode: screen;
+
+    animation: hero-breathe 7s ease-in-out infinite;
+}
+
+.hero__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    background:
+        linear-gradient(90deg, rgba(13, 7, 6, 0.94) 0%, rgba(13, 7, 6, 0.72) 38%, rgba(13, 7, 6, 0.12) 68%, rgba(13, 7, 6, 0) 100%),
+        linear-gradient(0deg, rgba(13, 7, 6, 0.75) 0%, rgba(13, 7, 6, 0) 35%);
+}
+
+.hero__frame {
+    position: absolute;
+    inset: 14px;
+    z-index: -1;
+
+    border: 1px solid rgba(200, 169, 81, 0.35);
+    border-radius: 3px;
+    pointer-events: none;
+
+    opacity: 0;
+    animation: fade-in 1.6s ease 0.9s forwards;
+
+    // Cantoneiras
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border: 1px solid $gold;
+    }
+
+    &::before {
+        top: -5px;
+        left: -5px;
+        border-right: none;
+        border-bottom: none;
+    }
+
+    &::after {
+        right: -5px;
+        bottom: -5px;
+        border-left: none;
+        border-top: none;
+    }
+}
+
+// Partículas de luz subindo, como poeira dourada à luz de velas
+.hero__motes {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    span {
+        position: absolute;
+        bottom: -12px;
+
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff3cf 0%, rgba(230, 207, 134, 0.7) 45%, transparent 70%);
+        opacity: 0;
+
+        animation: mote-rise linear infinite;
+    }
+
+    @for $i from 1 through 14 {
+        span:nth-child(#{$i}) {
+            $size: 3px + math.random(5);
+
+            left: math.percentage(math.div(18 + math.random(80), 100));
+            width: $size;
+            height: $size;
+
+            animation-duration: #{9 + math.random(10)}s;
+            animation-delay: #{math.div(math.random(120), 10) * -1}s;
+            --drift: #{math.random(80) - 40}px;
+        }
+    }
+}
+
+.hero__content {
+    max-width: 580px;
+}
+
+.hero__eyebrow {
+    opacity: 0;
+    animation: rise-in 0.9s $ease-out 0.15s forwards;
+}
+
+.hero__title {
+    margin: 0;
+
+    font-size: clamp(2.5rem, 6.6vw, 5.1rem);
+    line-height: 1.02;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.hero__word {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+
+    > span {
+        display: inline-block;
+
+        color: transparent;
+        background: linear-gradient(100deg, #a8893f 0%, $gold-bright 28%, #fff6dc 46%, $gold-bright 62%, #a8893f 100%);
+        background-size: 220% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+
+        transform: translateY(110%);
+        animation: word-up 1.1s $ease-out forwards, gold-sheen 7s ease-in-out 1.6s infinite;
+    }
+
+    &:nth-child(1) > span {
+        animation-delay: 0.3s, 1.6s;
+    }
+
+    &:nth-child(2) > span {
+        animation-delay: 0.48s, 1.9s;
+    }
+}
+
+.hero__rule {
+    display: block;
+    width: 96px;
+    height: 1px;
+    margin: 26px 0 22px;
+
+    background: linear-gradient(90deg, $gold, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: rule-grow 1s $ease-out 0.85s forwards;
+}
+
+.hero__lead {
+    max-width: 470px;
+    margin: 0 0 34px;
+
+    font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+    line-height: 1.7;
+    color: $cream;
+
+    opacity: 0;
+    animation: rise-in 0.9s $ease-out 0.95s forwards;
+}
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    opacity: 0;
+    animation: rise-in 0.9s $ease-out 1.15s forwards;
+}
+
+.hero__cue {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+
+    display: flex;
+    justify-content: center;
+
+    width: 24px;
+    height: 40px;
+    padding: 0;
+
+    background: transparent;
+    border: 1px solid rgba(200, 169, 81, 0.6);
+    border-radius: 14px;
+
+    opacity: 0;
+    animation: fade-in 1s ease 1.8s forwards;
+
+    span {
+        width: 3px;
+        height: 8px;
+        margin-top: 7px;
+
+        border-radius: 2px;
+        background: $gold-bright;
+        animation: cue-drop 2s ease-in-out infinite;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $gold-bright;
+        outline-offset: 4px;
+    }
+
+    @media (max-width: 768px), (max-height: 620px) {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        align-items: flex-end;
+        min-height: 680px;
+        padding: 40px 26px 44px;
+    }
+
+    // No celular a imagem fica só na metade de cima, e o texto embaixo
+    .hero__bg {
+        inset: 0 0 auto 0;
+        height: 54%;
+        background-position: 70% 20%;
+    }
+
+    .hero__light {
+        top: -25%;
+        right: -30%;
+        width: 120%;
+        height: 80%;
+    }
+
+    .hero__veil {
+        background: linear-gradient(0deg, #0d0706 0%, #0d0706 46%, rgba(13, 7, 6, 0.55) 58%, rgba(13, 7, 6, 0) 80%);
+    }
+
+    .hero__frame {
+        inset: 9px;
+    }
+
+    .hero__actions {
+
+        .btn-gold,
+        .btn-ghost {
+            flex: 1 1 100%;
+        }
+    }
+}
+
+// ---------- Liturgia do dia ----------
+
+.liturgy {
+    position: relative;
+    scroll-margin-top: 80px;
+
+    padding: 52px clamp(20px, 5vw, 64px) 56px;
+
+    border: 1px solid $hairline;
+    border-radius: 6px;
+    background:
+        url('/img/church.png') right -30px bottom -30px / 300px no-repeat,
+        radial-gradient(ellipse at top, rgba(72, 22, 22, 0.75) 0%, rgba(33, 8, 8, 0.92) 70%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+.liturgy__title {
+    animation: rise-in 0.8s $ease-out both;
+}
+
+.liturgy__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 0;
+
+    margin-top: 16px;
+    animation: rise-in 0.8s $ease-out 0.1s both;
+
+    > span {
+        display: inline-flex;
+        align-items: center;
+
+        font-size: 0.98rem;
+        color: $parchment;
+
+        &:not(:last-child)::after {
+            content: '·';
+            margin: 0 12px;
+            color: $gold;
+        }
+    }
+
+    .liturgy__precept {
+        color: $gold-bright;
+    }
+}
+
+.liturgy__dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(233, 226, 196, 0.35), 0 0 10px rgba(255, 255, 255, 0.15);
+}
+
+.liturgy__readings {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    align-items: stretch;
+    gap: 20px;
+
+    margin-top: 40px;
+
+    &--two {
+        grid-template-columns: 1fr 1.25fr;
+        max-width: 760px;
+        margin-inline: auto;
+    }
+
+    @media (max-width: 860px) {
+        grid-template-columns: 1fr;
+
+        &--two {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.reading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 28px 20px;
+    text-align: center;
+
+    border: 1px solid rgba(173, 168, 134, 0.16);
+    border-radius: 4px;
+    background: rgba(19, 11, 11, 0.45);
+
+    animation: rise-in 0.8s $ease-out both;
+    transition: border-color 0.4s ease, transform 0.4s $ease-out;
+
+    @for $i from 1 through 3 {
+        &:nth-child(#{$i}) {
+            animation-delay: #{0.12 + $i * 0.1}s;
+        }
+    }
+
+    &:hover {
+        border-color: rgba(200, 169, 81, 0.45);
+        transform: translateY(-3px);
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.reading__label {
+    font-size: 0.74rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: $muted;
+}
+
+.reading__ref {
+    font-family: 'Caudex Bold', serif;
+    font-size: 1.3rem;
+    color: $cream;
+}
+
+.reading--gospel {
+    padding: 36px 24px;
+
+    border-color: rgba(200, 169, 81, 0.5);
+    background: linear-gradient(180deg, rgba(200, 169, 81, 0.12) 0%, rgba(19, 11, 11, 0.5) 100%);
+    box-shadow: inset 0 0 40px rgba(200, 169, 81, 0.06);
+
+    .reading__label {
+        color: $gold;
+    }
+
+    .reading__ref {
+        font-size: 1.75rem;
+        color: $gold-bright;
+    }
+
+    @media (max-width: 860px) {
+        order: -1;
+    }
+}
+
+.liturgy__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px 32px;
+
+    margin-top: 40px;
+    animation: rise-in 0.8s $ease-out 0.5s both;
+}
+
+.liturgy__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 12px;
+    text-align: center;
+
+    p {
+        margin: 0;
+    }
+}
+
+.liturgy__skeleton {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .liturgy__readings {
+        width: 100%;
+    }
+}
+
+.sk {
+    display: block;
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgba(173, 168, 134, 0.07) 25%, rgba(173, 168, 134, 0.18) 50%, rgba(173, 168, 134, 0.07) 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.6s linear infinite;
+
+    &--title {
+        width: min(440px, 80%);
+        height: 40px;
+    }
+
+    &--line {
+        width: min(300px, 60%);
+        height: 16px;
+        margin-top: 18px;
+    }
+
+    &--card {
+        height: 122px;
+    }
+}
+
+// ---------- Práticas ----------
+
+.practices__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+
+    @media (max-width: 992px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+.practice {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    min-height: 214px;
+    padding: 28px 26px 24px;
+
+    border: 1px solid rgba(173, 168, 134, 0.14);
+    border-radius: 4px;
+    background: radial-gradient(circle at 20% 0%, $wine-light 0%, $wine 75%);
+
+    transition: transform 0.45s $ease-out, border-color 0.45s ease, box-shadow 0.45s ease;
+
+    // Fio dourado que se desenha no topo
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+
+        background: linear-gradient(90deg, $gold, $gold-bright, $gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s $ease-out;
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-6px);
+        border-color: rgba(200, 169, 81, 0.5);
+        box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(200, 169, 81, 0.08);
+        outline: none;
+
+        &::before {
+            transform: scaleX(1);
+        }
+
+        .practice__icon {
+            opacity: 1;
+            transform: translate(-6px, -4px) scale(1.06);
+        }
+
+        .practice__go {
+            color: $gold-bright;
+        }
+
+        .arrow {
+            transform: translateX(6px);
+        }
+    }
+
+    @media (max-width: 600px) {
+        min-height: 170px;
+    }
+}
+
+.practice__icon {
+    position: absolute;
+    right: -14px;
+    bottom: -18px;
+
+    width: 172px;
+    height: 172px;
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.8;
+
+    transition: transform 0.7s $ease-out, opacity 0.5s ease;
+}
+
+.practice__numeral {
+    margin-bottom: 14px;
+
+    font-family: 'Caudex Regular', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: $gold;
+}
+
+.practice__title {
+    position: relative;
+    margin: 0 0 8px;
+
+    font-size: 1.4rem;
+    color: $cream;
+    cursor: inherit;
+}
+
+.practice__text {
+    position: relative;
+    max-width: 250px;
+    margin: 0;
+
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: $parchment;
+    cursor: inherit;
+}
+
+.practice__go {
+    position: relative;
+    margin-top: auto;
+    padding-top: 18px;
+
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+
+    color: $muted;
+    transition: color 0.35s ease;
+}
+
+// ---------- São Bento ----------
+
+.benedict {
+    display: grid;
+    grid-template-columns: minmax(220px, 340px) minmax(0, 520px);
+    align-items: center;
+    justify-content: center;
+    gap: clamp(32px, 7vw, 96px);
+
+    @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+}
+
+.benedict__portrait {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    margin: 0;
+
+    // Arco, como um nicho de altar
+    border-radius: 999px 999px 4px 4px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -12px;
+
+        border: 1px solid rgba(200, 169, 81, 0.45);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+
+        border-radius: inherit;
+        box-shadow: inset 0 0 60px rgba(13, 7, 6, 0.85);
+        pointer-events: none;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+
+        border-radius: inherit;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+
+        transition: transform 1.2s $ease-out, filter 1.2s ease;
+    }
+
+    &:hover img {
+        filter: brightness(1.08);
+    }
+
+    @media (max-width: 768px) {
+        max-width: 250px;
+        margin-top: 12px;
+    }
+}
+
+.benedict__quote {
+    margin: 0;
+    padding: 0 !important;
+    border: none;
+
+    font-style: normal;
+
+    p {
+        cursor: default;
+    }
+}
+
+.benedict__latin {
+    margin: 0 0 18px;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+    line-height: 1.3;
+
+    color: $cream;
+}
+
+.benedict__translation {
+    margin: 0 0 26px;
+
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: $parchment;
+}
+
+// ---------- Blog ----------
+
+.doctrine__posts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+
+    margin-bottom: 44px;
+    border-top: 1px solid $hairline;
+    border-bottom: 1px solid $hairline;
+
+    animation: fade-in 0.9s ease both;
+
+    @media (max-width: 900px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.post {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    padding: 34px 30px 30px;
+    transition: background-color 0.45s ease;
+
+    &:not(:last-child) {
+        border-right: 1px solid $hairline;
+    }
+
+    @media (max-width: 900px) {
+        padding: 28px 8px;
+
+        &:not(:last-child) {
+            border-right: none;
+            border-bottom: 1px solid $hairline;
+        }
+    }
+
+    &:hover,
+    &:focus-visible {
+        background-color: rgba(200, 169, 81, 0.05);
+        outline: none;
+
+        .post__title {
+            color: $gold-bright;
+        }
+
+        .post__go {
+            color: $gold-bright;
+        }
+
+        .arrow {
+            transform: translateX(6px);
+        }
+    }
+}
+
+.post__date {
+    margin-bottom: 14px;
+
+    font-size: 0.74rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: $gold;
+}
+
+.post__title {
+    margin: 0 0 12px;
+
+    font-size: 1.3rem;
+    line-height: 1.3;
+    color: $cream;
+
+    cursor: inherit;
+    transition: color 0.35s ease;
+}
+
+.post__text {
+    margin: 0;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: $parchment;
+    cursor: inherit;
+}
+
+.post__go {
+    margin-top: auto;
+    padding-top: 22px;
+
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+
+    color: $muted;
+    transition: color 0.35s ease;
+}
+
+.doctrine__actions {
+    display: flex;
+    justify-content: center;
+}
+
+// ---------- Sobre ----------
+
+.about {
+    position: relative;
+    padding: 60px clamp(22px, 6vw, 80px);
+
+    border-radius: 6px;
+    background: radial-gradient(ellipse at top, rgba(48, 15, 15, 0.9) 0%, rgba(26, 10, 10, 0.95) 75%);
+}
+
+.about__frame {
+    position: absolute;
+    inset: 12px;
+
+    border: 1px solid $hairline;
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.about__columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+
+    @media (max-width: 860px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.about__text {
+    margin: 0;
+
+    font-size: 1.05rem;
+    line-height: 1.85;
+    text-align: justify;
+    hyphens: auto;
+
+    color: $parchment;
+
+    // Capitular, como nos missais antigos
+    &--first::first-letter {
+        float: left;
+        margin: 6px 12px 0 0;
+
+        font-family: 'Cloister', 'Caudex Bold', serif;
+        font-size: 4.4rem;
+        line-height: 0.8;
+
+        color: $gold;
+    }
+}
+
+.about__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+// ---------- Animações ----------
+
+@keyframes hero-zoom {
+    from {
+        transform: scale(1.02);
+    }
+
+    to {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes hero-breathe {
+
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.07);
+    }
+}
+
+@keyframes mote-rise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0);
+    }
+
+    12% {
+        opacity: 0.85;
+    }
+
+    80% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--drift, 20px), -640px, 0);
+    }
+}
+
+@keyframes word-up {
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes gold-sheen {
+
+    0%,
+    55% {
+        background-position: 100% 0;
+    }
+
+    100% {
+        background-position: -20% 0;
+    }
+}
+
+@keyframes rule-grow {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes cue-drop {
+
+    0%,
+    100% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+    }
+
+    70% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+@keyframes skeleton {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+// Respeita quem prefere menos movimento
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .hero__motes {
+        display: none;
     }
 }
