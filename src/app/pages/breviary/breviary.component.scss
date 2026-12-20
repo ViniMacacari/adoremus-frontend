@@ -1,107 +1,397 @@
-.ql-editor p:empty::after {
-    content: '\00a0';
+@use '../../styles/theme' as *;
+@use '../../styles/reading' as *;
+
+$rubric: #d9675a;
+
+:host {
     display: block;
 }
 
-.content-liturgy {
-    word-break: break-word !important;
-    overflow-wrap: break-word !important;
-    white-space: pre-line !important;
-    hyphens: auto !important;
+.breviary {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 0 88px;
+
+    @media (max-width: 768px) {
+        padding: 32px 0 64px;
+    }
 }
 
-.calendar-popup {
-    min-width: 400px;
-    background-color: #2d1f1f;
+button {
+    cursor: pointer;
+    font-family: 'Caudex Regular', serif;
+}
 
-    .calendar-container {
-        min-width: 400px;
-        margin: auto;
-        color: #fdf5e6;
+// ---------- Cabeçalho ----------
+
+.ornament {
+    @include ornament;
+    margin-bottom: 22px;
+}
+
+.eyebrow {
+    @include eyebrow;
+    margin: 0 0 14px;
+}
+
+.head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    margin-bottom: 34px;
+    animation: rise-in 0.8s $ease-out both;
+}
+
+.head__title {
+    margin: 0;
+
+    font-size: clamp(2rem, 4.4vw, 3.2rem);
+    line-height: 1.15;
+    color: $cream;
+}
+
+.head__lead {
+    max-width: 560px;
+    margin: 16px 0 0;
+
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: $parchment;
+}
+
+// ---------- Carregando ----------
+
+.skeleton {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.sk {
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+
+    background: linear-gradient(90deg, rgba(173, 168, 134, 0.06) 25%, rgba(173, 168, 134, 0.15) 50%, rgba(173, 168, 134, 0.06) 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.6s linear infinite;
+
+    &--bar {
+        width: min(380px, 100%);
+        height: 48px;
     }
 
-    @media (max-width: 500px) {
-        min-width: 300px !important;
-        max-width: 100% !important;
+    &--tabs {
+        height: 64px;
+        margin-bottom: 20px;
+    }
 
-        .calendar-container {
-            min-width: 300px !important;
-            max-width: 100% !important;
+    &--line {
+        height: 16px;
+    }
+
+    &--short {
+        width: 60%;
+        align-self: flex-start;
+    }
+}
+
+// ---------- Data ----------
+
+@include date-bar;
+
+.bar {
+    margin-bottom: 16px;
+}
+
+// ---------- Idioma e tamanho ----------
+
+.tools {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 14px;
+
+    margin-bottom: 28px;
+    animation: rise-in 0.8s $ease-out 0.26s both;
+}
+
+.segmented {
+    display: inline-flex;
+    border: 1px solid $hairline;
+    border-radius: 2px;
+    background: rgba(33, 8, 8, 0.6);
+
+    button {
+        @include focus-ring;
+
+        min-width: 46px;
+        padding: 9px 16px;
+
+        font-size: 0.72rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: $parchment;
+
+        background: transparent;
+        border: none;
+        transition: background-color 0.3s ease, color 0.3s ease;
+
+        &:not(:last-child) {
+            border-right: 1px solid $hairline;
+        }
+
+        &:hover:not(:disabled):not(.active) {
+            color: $gold-bright;
+            background: rgba(200, 169, 81, 0.08);
+        }
+
+        &.active {
+            color: #1b0f08;
+            background: linear-gradient(135deg, #b8953d, $gold-bright);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: default;
         }
     }
 }
 
-.calendar-header h5 {
-    font-weight: 500;
-}
+.tools__today {
+    @include focus-ring;
 
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-}
+    padding: 9px 18px;
 
-.day-name {
-    text-align: center;
-    font-weight: bold;
-    opacity: 0.6;
-    color: #fff;
-}
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: $cream;
 
-.day-cell {
-    text-align: center;
-    padding: 10px 0;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
+    background: transparent;
+    border: 1px solid rgba(200, 169, 81, 0.55);
+    border-radius: 2px;
+    transition: background-color 0.3s ease, color 0.3s ease;
 
-.day-cell {
-    background-color: #9c7e47;
-    color: black;
-    font-weight: bold;
-}
+    animation: fade-in 0.3s ease both;
 
-.day-cell.selected {
-    background-color: #fff3cd !important;
-    color: black !important;
-}
-
-.day-cell {
-    cursor: pointer;
-
-    &.inactive {
-        opacity: 0.3;
-        cursor: default;
-        pointer-events: none;
-        background-color: transparent !important;
+    &:hover {
+        color: $gold-bright;
+        background: rgba(200, 169, 81, 0.1);
     }
 }
 
-.calendar-wrapper {
+// ---------- Horas ----------
+
+.hours {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    margin-bottom: 28px;
+
+    border: 1px solid $hairline;
+    border-radius: 4px;
+    background: rgba(23, 12, 12, 0.7);
+
+    animation: rise-in 0.8s $ease-out 0.32s both;
+
+    // Celular: faixa horizontal que rola
+    @media (max-width: 760px) {
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+.hour {
     position: relative;
 
-    .calendar-popup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    padding: 14px 6px 13px;
+
+    background: transparent;
+    border: none;
+    outline: none;
+    transition: background-color 0.3s ease;
+
+    span {
+        cursor: inherit;
+    }
+
+    &:not(:last-child) {
+        border-right: 1px solid rgba(173, 168, 134, 0.1);
+    }
+
+    // Fio dourado embaixo da hora ativa
+    &::after {
+        content: '';
         position: absolute;
-        top: 120%;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 999;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 2px;
+
+        background: linear-gradient(90deg, $gold, $gold-bright, $gold);
+        transform: scaleX(0);
+        transition: transform 0.45s $ease-out;
+    }
+
+    &:hover {
+        background: rgba(200, 169, 81, 0.07);
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px $gold-bright;
+    }
+
+    &--active {
+        background: rgba(200, 169, 81, 0.12);
+
+        &::after {
+            transform: scaleX(1);
+        }
+
+        .hour__name {
+            color: $gold-bright;
+        }
+    }
+
+    @media (max-width: 760px) {
+        flex: none;
+        min-width: 112px;
+        padding-inline: 14px;
     }
 }
 
-.ql-editor p:empty::after {
-    content: '\00a0';
-    display: block;
+.hour__name {
+    font-family: 'Caudex Bold', serif;
+    font-size: 1rem;
+    color: $cream;
+    transition: color 0.3s ease;
 }
 
+.hour__when {
+    font-size: 0.72rem;
+    line-height: 1.3;
+    text-align: center;
+    color: $muted;
+}
+
+// ---------- Texto ----------
+
+.office {
+    view-transition-name: breviary-office;
+
+    padding: 36px clamp(18px, 5vw, 56px) 44px;
+
+    border: 1px solid $hairline;
+    border-radius: 6px;
+    background: radial-gradient(ellipse at top, rgba(60, 19, 19, 0.7) 0%, rgba(33, 8, 8, 0.9) 60%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+
+    animation: rise-in 0.8s $ease-out 0.38s both;
+    transition: opacity 0.3s ease;
+
+    &--loading {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+}
+
+.office__head {
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    text-align: center;
+    border-bottom: 1px solid $hairline;
+
+    .eyebrow {
+        margin-bottom: 8px;
+    }
+}
+
+.office__title {
+    margin: 0;
+
+    font-family: 'Cloister', 'Caudex Bold', serif;
+    font-size: clamp(2rem, 4.4vw, 2.7rem);
+    line-height: 1.15;
+    color: $gold-bright;
+}
+
+.office__empty {
+    margin: 18px 0 6px;
+    text-align: center;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: $parchment;
+}
+
+@include rich-text;
+
+// Ajustes próprios do breviário sobre o texto que vem da API
 .content-lectio {
-    word-break: break-word !important;
-    overflow-wrap: break-word !important;
-    white-space: pre-line !important;
-    hyphens: auto !important;
+    // Mantém o recuo dos versos dos salmos
+    white-space: pre-wrap !important;
+
+    ::ng-deep {
+        p {
+            margin: 0 0 1.05em;
+        }
+
+        // O título "Breviário / hora" já aparece no cabeçalho acima
+        > h3:first-child,
+        > h3:first-child + p {
+            display: none;
+        }
+
+        .rubrica {
+            font-size: 0.9em;
+            letter-spacing: 0.04em;
+            color: $rubric;
+
+            strong,
+            em,
+            span {
+                color: inherit;
+            }
+        }
+
+        .sinal {
+            color: $rubric;
+        }
+
+        em {
+            font-family: 'Caudex Italic', 'Caudex Regular', serif;
+            font-style: normal;
+            color: $parchment;
+        }
+    }
 }
 
-.btn-hours {
-    width: 125px;
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+    }
 }
