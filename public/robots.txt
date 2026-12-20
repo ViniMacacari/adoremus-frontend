@@ -1,0 +1,12 @@
+# Todo o site pode ser lido, por buscadores e por assistentes de IA.
+User-agent: *
+Allow: /
+
+# Formulários internos de cadastro
+Disallow: /novo-post
+Disallow: /novo-oficio
+Disallow: /nova-lectio
+
+Sitemap: https://www.adoremus.com.br/sitemap.xml
+
+# Resumo do site em texto, para assistentes de IA: https://www.adoremus.com.br/llms.txt
