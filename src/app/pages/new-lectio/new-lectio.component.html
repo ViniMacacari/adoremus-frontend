@@ -1,33 +1,54 @@
-<div class="container py-4">
-    <h2 class="mb-3 w-100 text-center">Lectio Divina</h2>
+<form class="form" (ngSubmit)="submit()">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Lectio Divina</p>
+        <h1 class="head__title">Nova reflexão</h1>
+    </header>
 
-    <div class="mb-3">
-        <label>Passagem</label>
-        <input type="text" [(ngModel)]="passage">
+    <div class="panel">
+        <div class="row">
+            <div class="field">
+                <label class="field__label" for="lectio-passage">Passagem</label>
+                <input id="lectio-passage" class="field__input" type="text" name="passage" [(ngModel)]="passage"
+                    placeholder="Ex.: Mt 12,46-50" required>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="lectio-bible">Versão da Bíblia</label>
+                <input id="lectio-bible" class="field__input" type="text" name="bibleVersion"
+                    [(ngModel)]="bibleVersion">
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="lectio-text">Evangelho</label>
+            <textarea id="lectio-text" class="field__input" rows="6" name="scriptureText"
+                [(ngModel)]="scriptureText" placeholder="Texto da passagem" required></textarea>
+        </div>
+
+        <div class="field">
+            <span class="field__label" id="lectio-content-label">Reflexão</span>
+            <quill-editor class="editor" name="content" [(ngModel)]="content" style="--editor-height: 380px"
+                aria-labelledby="lectio-content-label" placeholder="Escreva a reflexão aqui"></quill-editor>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn-gold" [disabled]="!canSubmit">
+                <span *ngIf="loading" class="spinner" aria-hidden="true"></span>
+                {{ loading ? 'Enviando…' : 'Enviar' }}
+            </button>
+            <p *ngIf="!canSubmit && !loading" class="actions__hint">
+                Preencha a passagem, o Evangelho e a reflexão para enviar.
+            </p>
+        </div>
+
+        <p *ngIf="success" class="notice" role="status">Reflexão enviada com sucesso.</p>
+        <p *ngIf="errorMessage" class="notice notice--error" role="alert">
+            Não foi possível enviar: {{ errorMessage }}
+        </p>
     </div>
-
-    <div class="mb-3">
-        <label>Versão Bíblia</label>
-        <input type="text" [(ngModel)]="bibleVersion">
-    </div>
-
-    <div class="mb-3">
-        <label>Evangelho</label>
-        <textarea rows="4" [(ngModel)]="scriptureText"></textarea>
-    </div>
-
-    <div class="mb-5 d-flex flex-column">
-        <label>Conteúdo</label>
-        <quill-editor [(ngModel)]="content" [style]="{height: '200px'}"></quill-editor>
-    </div>
-
-    <app-button [text]="'Enviar'" (click)="submit()"></app-button>
-
-    <div *ngIf="success" class="alert alert-success mt-3">
-        Lectio submitted successfully.
-    </div>
-
-    <div *ngIf="errorMessage" class="alert alert-danger mt-3">
-        Error: {{ errorMessage }}
-    </div>
-</div>
+</form>
