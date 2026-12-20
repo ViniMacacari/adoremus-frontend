@@ -1,0 +1,348 @@
+@use 'theme' as *;
+
+// Peças compartilhadas pelas telas de leitura (Lectio Divina e Liturgia das Horas)
+
+// Barra de data: setas de anterior/próximo, botão da data e o calendário que abre embaixo
+@mixin date-bar {
+    .bar {
+        position: relative;
+        z-index: 5;
+
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        gap: 10px;
+
+        margin-bottom: 28px;
+        animation: rise-in 0.8s $ease-out 0.2s both;
+    }
+
+    .bar__arrow {
+        @include focus-ring;
+
+        flex: none;
+        width: 48px;
+        min-height: 48px;
+
+        background: rgba(33, 8, 8, 0.6);
+        border: 1px solid $hairline;
+        border-radius: 2px;
+        transition: background-color 0.3s ease, opacity 0.3s ease;
+
+        i {
+            font-size: 0.9rem;
+            color: $parchment !important;
+            transition: color 0.3s ease;
+        }
+
+        &:hover:not(:disabled) {
+            background: rgba(200, 169, 81, 0.1);
+
+            i {
+                color: $gold-bright !important;
+            }
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+    }
+
+    .picker {
+        position: relative;
+        min-width: 0;
+    }
+
+    .picker__button {
+        @include focus-ring;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+
+        width: 100%;
+        min-height: 48px;
+        padding: 8px 20px;
+
+        background: rgba(33, 8, 8, 0.6);
+        border: 1px solid rgba(200, 169, 81, 0.45);
+        border-radius: 2px;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+
+        i {
+            font-size: 0.9rem;
+            color: $gold !important;
+        }
+
+        &:hover {
+            background: rgba(200, 169, 81, 0.1);
+            border-color: $gold-bright;
+        }
+    }
+
+    .picker__date {
+        font-size: 1.02rem;
+        color: $cream;
+        cursor: inherit;
+
+        &::first-letter {
+            text-transform: uppercase;
+        }
+    }
+
+    .picker__caret {
+        transition: transform 0.4s $ease-out;
+
+        &--open {
+            transform: rotate(180deg);
+        }
+    }
+
+    .popup {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        z-index: 20;
+
+        width: min(340px, calc(100vw - 40px));
+        padding: 18px;
+        translate: -50% 0;
+
+        border: 1px solid rgba(200, 169, 81, 0.4);
+        border-radius: 6px;
+        background: #1c0c0c;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.7);
+
+        // Fechado: fica no lugar, invisível, para poder animar a abertura e o fechamento
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px) scale(0.96);
+        transform-origin: top center;
+        transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
+
+        &--open {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition: opacity 0.3s ease, transform 0.35s $ease-out, visibility 0s;
+        }
+    }
+
+    .popup__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .popup__month {
+        margin: 0;
+
+        font-family: 'Caudex Bold', serif;
+        font-size: 1.1rem;
+        text-transform: capitalize;
+        color: $cream;
+
+        span {
+            font-family: 'Caudex Regular', serif;
+            font-size: 0.82rem;
+            letter-spacing: 0.2em;
+            color: $gold;
+        }
+    }
+
+    .popup__nav {
+        @include focus-ring;
+
+        width: 36px;
+        height: 36px;
+
+        background: transparent;
+        border: 1px solid $hairline;
+        border-radius: 2px;
+        transition: background-color 0.3s ease, opacity 0.3s ease;
+
+        i {
+            font-size: 0.8rem;
+            color: $parchment !important;
+        }
+
+        &:hover:not(:disabled) {
+            background: rgba(200, 169, 81, 0.12);
+        }
+
+        &:disabled {
+            opacity: 0.25;
+            cursor: default;
+        }
+    }
+
+    .popup__grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .popup__weekday {
+        padding-bottom: 6px;
+        text-align: center;
+
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        color: $muted;
+    }
+
+    .popup__day {
+        @include focus-ring;
+
+        aspect-ratio: 1;
+        padding: 0;
+
+        font-family: 'Caudex Bold', serif;
+        font-size: 0.95rem;
+        color: $gold-bright;
+
+        background: rgba(200, 169, 81, 0.12);
+        border: 1px solid rgba(200, 169, 81, 0.3);
+        border-radius: 2px;
+        transition: background-color 0.25s ease, color 0.25s ease, transform 0.3s $ease-out;
+
+        &:hover:not(:disabled) {
+            background: rgba(200, 169, 81, 0.3);
+            transform: scale(1.08);
+        }
+
+        &:disabled {
+            font-family: 'Caudex Regular', serif;
+            color: $muted;
+            background: transparent;
+            border-color: transparent;
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        &--selected {
+            color: #1b0f08;
+            background: linear-gradient(135deg, #b8953d, $gold-bright);
+            border-color: transparent;
+        }
+    }
+
+    .popup__note {
+        margin: 14px 0 0;
+        text-align: center;
+        font-size: 0.8rem;
+        color: $muted;
+    }
+}
+
+// Texto que vem pronto da API (HTML do editor)
+@mixin rich-text {
+    // O texto da reflexão vem pronto da API (HTML do editor), por isso o ::ng-deep
+    .content-lectio {
+        height: auto;
+        padding: 0;
+        overflow: visible;
+
+        font-size: var(--lectio-size, 1.12rem);
+        line-height: 1.85;
+
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: pre-line !important;
+        hyphens: auto !important;
+
+        transition: font-size 0.3s ease;
+
+        ::ng-deep {
+
+            p,
+            li,
+            span,
+            em,
+            strong {
+                font-size: inherit;
+                line-height: inherit;
+                color: $cream;
+            }
+
+            p {
+                margin: 0;
+            }
+
+            p:empty::after {
+                content: '\00a0';
+                display: block;
+            }
+
+            strong,
+            b {
+                color: $gold-bright;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                margin: 0 0 0.35em;
+                line-height: 1.3;
+                color: $cream;
+
+                span,
+                strong,
+                em {
+                    font: inherit;
+                    color: inherit;
+                }
+            }
+
+            h1 {
+                font-size: 1.7em;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            h3 {
+                font-size: 1.12em;
+                font-family: 'Caudex Italic', 'Caudex Regular', serif;
+                color: $gold;
+            }
+
+            h4,
+            h5,
+            h6 {
+                font-size: 1.05em;
+            }
+
+            blockquote {
+                margin: 0.4em 0;
+                padding: 0.5em 0 0.5em 1.1em !important;
+
+                font-size: 0.95em;
+                color: $parchment;
+
+                border-left: 2px solid $gold;
+                background: linear-gradient(90deg, rgba(200, 169, 81, 0.08), transparent 70%);
+            }
+
+            a {
+                color: $gold-bright;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+                cursor: pointer;
+            }
+
+            img {
+                max-width: 100%;
+                height: auto;
+                border-radius: 4px;
+            }
+        }
+    }
+}
