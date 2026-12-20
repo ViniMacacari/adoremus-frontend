@@ -1,60 +1,125 @@
-<div class="container">
-    <div class="d-flex flex-column align-items-center justify-content-center">
-        <h1 class="w-100 text-center mt-3 mb-1">API</h1>
-        <p class="text-center mb-0" style="max-width: 600px;">
+<div class="api">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Ad usum omnium</p>
+        <h1 class="head__title">API</h1>
+        <p class="head__lead">
             Documentação e acesso às APIs do Adoremus para integrar conteúdos católicos em aplicações e sites.
         </p>
-    </div>
-</div>
-<div class="container mt-4" style="max-width: 1100px;">
-    <div class="row">
-        <div class="col-md-6 mb-3" style="text-align: justify;">
-            <p>
-                O desenvolvimento da API do Adoremus foi feita para oferecer, de forma aberta e gratuita, um meio confiável de acessar e
-                integrar
-                conteúdos católicos em diferentes contextos digitais. Ela foi construída para atender tanto quem deseja
-                criar
-                algo simples, como um pequeno site com orações, quanto quem precisa de dados organizados para projetos
-                mais
-                complexos. Todo o código e a estrutura foram pensados para garantir clareza no uso e estabilidade no
-                funcionamento.
-            </p>
-            <p>
-                Na prática, a API fornece dados padronizados sobre orações, terços, liturgia diária, santos, passagens
-                bíblicas
-                e outros elementos importantes da vida da Igreja. Tudo é retornado em formatos fáceis de processar por
-                desenvolvedores, permitindo integrar o conteúdo sem precisar criar ou manter um banco de dados próprio.
-                A
-                documentação explica de forma direta cada endpoint, parâmetros e formatos de resposta, para que qualquer
-                pessoa
-                com conhecimentos básicos de programação consiga utilizar.
-            </p>
-        </div>
-        <div class="col-md-6 mb-3" style="text-align: justify;">
-            <p>
-                O conteúdo é preparado com atenção à fidelidade doutrinal e ao calendário litúrgico oficial, evitando
-                erros ou
-                adaptações indevidas. Não há restrições de uso nem limites mensais de requisições, e não é necessário
-                cadastro.
-                Não existe patrocínio, equipe ou financiamento externo — todo o desenvolvimento, manutenção e
-                atualização são
-                feitos por mim, com recursos próprios, como parte de um compromisso pessoal de colocar a fé também a
-                serviço no
-                ambiente digital.
-            </p>
-            <p>
-                Minha intenção é que esta API seja uma ferramenta que sirva tanto a programadores quanto a
-                evangelizadores, sem
-                burocracia e sem barreiras técnicas desnecessárias. O que entrego aqui é fruto de horas de estudo,
-                programação e
-                cuidado com cada detalhe, para que o acesso ao conteúdo católico seja confiável e simples. Se esta API
-                puder
-                ajudar a espalhar a Palavra de Deus e a fortalecer a devoção dos fiéis, então ela terá cumprido seu
-                propósito.
-            </p>
-        </div>
-    </div>
 
-    <app-button class="w-100" (click)="externalNavigate('https://documenter.getpostman.com/view/30598906/2sB3BGFp48')"
-        [text]="'Ver documentação'" [width]="'100%'"></app-button>
+        <a class="btn-gold" [href]="docsUrl" target="_blank" rel="noopener">Ver documentação</a>
+    </header>
+
+    <!-- Resumo -->
+    <ul class="facts" aria-label="A API em três pontos">
+        <li class="fact">
+            <span class="fact__title">Gratuita</span>
+            <span class="fact__text">Aberta, sem patrocínio e sem fins lucrativos.</span>
+        </li>
+        <li class="fact">
+            <span class="fact__title">Sem cadastro</span>
+            <span class="fact__text">Não precisa de conta nem de chave de acesso.</span>
+        </li>
+        <li class="fact">
+            <span class="fact__title">Sem limite mensal</span>
+            <span class="fact__text">Não há restrições de uso nem cota de requisições.</span>
+        </li>
+    </ul>
+
+    <!-- Experimente -->
+    <section class="try" aria-labelledby="try-title">
+        <div class="try__head">
+            <p class="eyebrow">Experimente</p>
+            <h2 id="try-title" class="section-title">Faça uma chamada agora</h2>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Exemplos de chamadas">
+            <button *ngFor="let example of examples" type="button" class="tab" role="tab"
+                [class.tab--active]="example === selected" [attr.aria-selected]="example === selected"
+                (click)="select(example)">{{ example.label }}</button>
+        </div>
+
+        <div class="console">
+            <p class="console__description">{{ selected.description }}</p>
+
+            <div class="console__request">
+                <span class="console__method">GET</span>
+                <code class="console__url">{{ url }}</code>
+
+                <div class="console__actions">
+                    <button type="button" class="console__btn" (click)="copyUrl()" aria-live="polite">
+                        {{ copied ? 'Copiado' : 'Copiar' }}
+                    </button>
+                    <button type="button" class="console__btn console__btn--run" (click)="run()" [disabled]="running">
+                        {{ running ? 'Enviando…' : 'Enviar' }}
+                    </button>
+                </div>
+            </div>
+
+            <div *ngIf="response || failed" class="console__response">
+                <p class="console__label">Resposta</p>
+                <pre *ngIf="response" class="console__code" tabindex="0"><code>{{ response }}</code></pre>
+                <p *ngIf="truncated" class="console__note">… resposta cortada aqui para caber na tela.</p>
+                <p *ngIf="failed" class="console__note" role="alert">
+                    Não foi possível fazer a chamada agora. Tente novamente em instantes.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Texto -->
+    <section class="text" aria-labelledby="about-title" appReveal>
+        <div class="try__head">
+            <div class="ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 22" focusable="false">
+                    <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                </svg>
+            </div>
+            <h2 id="about-title" class="section-title">Sobre a API</h2>
+        </div>
+
+        <div class="text__columns">
+            <div>
+                <p>
+                    A API do Adoremus foi feita para oferecer, de forma aberta e gratuita, um meio
+                    confiável de acessar e integrar conteúdos católicos em diferentes contextos digitais. Ela foi
+                    construída para atender tanto quem deseja criar algo simples, como um pequeno site com orações,
+                    quanto quem precisa de dados organizados para projetos mais complexos. Todo o código e a estrutura
+                    foram pensados para garantir clareza no uso e estabilidade no funcionamento.
+                </p>
+                <p>
+                    Na prática, a API fornece dados padronizados sobre orações, terços, liturgia diária, santos,
+                    passagens bíblicas e outros elementos importantes da vida da Igreja. Tudo é retornado em formatos
+                    fáceis de processar por desenvolvedores, permitindo integrar o conteúdo sem precisar criar ou
+                    manter um banco de dados próprio. A documentação explica de forma direta cada endpoint, parâmetros
+                    e formatos de resposta, para que qualquer pessoa com conhecimentos básicos de programação consiga
+                    utilizar.
+                </p>
+            </div>
+            <div>
+                <p>
+                    O conteúdo é preparado com atenção à fidelidade doutrinal e ao calendário litúrgico oficial,
+                    evitando erros ou adaptações indevidas. Não há restrições de uso nem limites mensais de
+                    requisições, e não é necessário cadastro. Não existe patrocínio, equipe ou financiamento externo —
+                    todo o desenvolvimento, manutenção e atualização são feitos por mim, com recursos próprios, como
+                    parte de um compromisso pessoal de colocar a fé também a serviço no ambiente digital.
+                </p>
+                <p>
+                    Minha intenção é que esta API seja uma ferramenta que sirva tanto a programadores quanto a
+                    evangelizadores, sem burocracia e sem barreiras técnicas desnecessárias. O que entrego aqui é fruto
+                    de horas de estudo, programação e cuidado com cada detalhe, para que o acesso ao conteúdo católico
+                    seja confiável e simples. Se esta API puder ajudar a espalhar a Palavra de Deus e a fortalecer a
+                    devoção dos fiéis, então ela terá cumprido seu propósito.
+                </p>
+            </div>
+        </div>
+
+        <div class="text__actions">
+            <a class="btn-gold" [href]="docsUrl" target="_blank" rel="noopener">Ver documentação</a>
+        </div>
+    </section>
 </div>
