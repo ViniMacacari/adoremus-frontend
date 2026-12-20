@@ -1,14 +1,23 @@
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
+import { RouterLink } from '@angular/router'
 
 @Component({
   selector: 'app-examination-conscience',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './examination-conscience.component.html',
   styleUrl: './examination-conscience.component.scss'
 })
 export class ExaminationConscienceComponent {
+  readonly numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
+  // Mandamentos abertos (pelo índice). Começa com o primeiro aberto.
+  open = new Set<number>([0])
+
+  // Perguntas marcadas ("mandamento-pergunta"). Ficam só na memória: nada é salvo nem enviado.
+  marked = new Set<string>()
+
   examination = [
     {
       title: '1º Mandamento',
@@ -171,4 +180,50 @@ export class ExaminationConscienceComponent {
       ]
     }
   ]
+
+  get allOpen(): boolean {
+    return this.open.size === this.examination.length
+  }
+
+  toggle(index: number): void {
+    if (this.open.has(index)) {
+      this.open.delete(index)
+    } else {
+      this.open.add(index)
+    }
+  }
+
+  toggleAll(): void {
+    if (this.allOpen) {
+      this.open.clear()
+    } else {
+      this.examination.forEach((item, index) => this.open.add(index))
+    }
+  }
+
+  isMarked(item: number, question: number): boolean {
+    return this.marked.has(item + '-' + question)
+  }
+
+  toggleMark(item: number, question: number): void {
+    const key = item + '-' + question
+
+    if (this.marked.has(key)) {
+      this.marked.delete(key)
+    } else {
+      this.marked.add(key)
+    }
+  }
+
+  countMarked(item: number): number {
+    let count = 0
+    this.marked.forEach(key => {
+      if (key.startsWith(item + '-')) count++
+    })
+    return count
+  }
+
+  clearMarks(): void {
+    this.marked.clear()
+  }
 }
