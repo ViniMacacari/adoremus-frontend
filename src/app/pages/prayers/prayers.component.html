@@ -1,30 +1,111 @@
-<h2 *ngIf="!selectedPrayer.nome" class="w-100 text-center mt-3">Orações</h2>
-<p *ngIf="!selectedPrayer.nome" class="w-100 text-center mt-1 mb-3 bold">Aprenda orações centrais da Fé Católica</p>
-
-<app-loader *ngIf="!allLoaded" class="w-100 d-flex justify-content-center"></app-loader>
-
-<div *ngIf="allLoaded && !selectedPrayer.nome">
-    <div *ngFor="let prayer of prayers" class="prayers mb-3">
-        <div class="prayer d-flex justify-content-center w-100 my-1">
-            <app-button (click)="selectPrayer(prayer)" [width]="'100%'" [text]="prayer.nome"></app-button>
-        </div>
+<ng-template #ornament>
+    <div class="ornament" aria-hidden="true">
+        <svg viewBox="0 0 24 22" focusable="false">
+            <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+        </svg>
     </div>
-</div>
+</ng-template>
 
-<div *ngIf="allLoaded && selectedPrayer.nome" class="selected-prayer container mt-3">
-    <div class="w-100 d-flex justify-content-center align-items-center gap-2 mb-3">
-        <i class="fa-sharp fa-solid fa-left pointer" (click)="selectedPrayer = {}"></i>
-        <h4 class="text-center m-0">{{ selectedPrayer.nome }}</h4>
-    </div>
+<div class="prayers">
 
-    <div class="d-flex flex-column flex-md-row justify-content-center align-items-start gap-5 mt-4">
-        <div class="w-100 w-md-50">
-            <h5 class="text-center mb-3">Português</h5>
-            <p class="prayer-text">{{ selectedPrayer.oracao }}</p>
+    <!-- Lista de orações -->
+    <ng-container *ngIf="!selectedPrayer">
+        <header class="head">
+            <ng-container *ngTemplateOutlet="ornament"></ng-container>
+            <p class="eyebrow">Lex orandi, lex credendi</p>
+            <h1 class="head__title">Orações</h1>
+            <p class="head__lead">As orações centrais da fé católica, em português e em latim.</p>
+        </header>
+
+        <div class="search" *ngIf="allLoaded && prayers.length">
+            <i class="fa-solid fa-magnifying-glass search__icon" aria-hidden="true"></i>
+            <input #searchInput type="search" class="search__input" placeholder="Buscar oração" [value]="search"
+                (input)="onSearch(searchInput.value)" aria-label="Buscar oração pelo nome" autocomplete="off">
+            <button *ngIf="search" type="button" class="search__clear" (click)="clearSearch(); searchInput.focus()"
+                aria-label="Limpar busca">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
-        <div class="w-100 w-md-50">
-            <h5 class="text-center mb-3">Latim</h5>
-            <p class="prayer-text">{{ selectedPrayer.oracao_latim }}</p>
+
+        <div *ngIf="!allLoaded" class="grid" aria-busy="true" aria-label="Carregando orações">
+            <span *ngFor="let item of skeletons" class="sk"></span>
         </div>
-    </div>
+
+        <div *ngIf="allLoaded && filteredPrayers.length" class="grid" [class.grid--settled]="settled">
+            <a *ngFor="let prayer of filteredPrayers; let i = index; trackBy: trackById" class="card"
+                [routerLink]="[]" [queryParams]="{ oracao: prayer.id }"
+                [style.animation-delay.ms]="(i < 12 ? i : 12) * 45"
+                [style.view-transition-name]="'prayer-card-' + prayer.id">
+                <h2 class="card__title">{{ prayer.nome }}</h2>
+                <p class="card__preview">{{ prayer.preview }}</p>
+                <span class="card__go" aria-hidden="true">Rezar <span class="arrow"></span></span>
+            </a>
+        </div>
+
+        <p *ngIf="allLoaded && prayers.length && !filteredPrayers.length" class="message" role="status">
+            Nenhuma oração encontrada para "{{ search }}".
+        </p>
+
+        <p *ngIf="allLoaded && !prayers.length" class="message" role="status">
+            {{ failed ? 'Não foi possível carregar as orações. Tente novamente em instantes.' : 'Nenhuma oração cadastrada.' }}
+        </p>
+    </ng-container>
+
+    <!-- Oração aberta -->
+    <article *ngIf="selectedPrayer as prayer" class="detail">
+        <a class="detail__back" routerLink="/oracoes"><span class="arrow arrow--left"></span> Todas as orações</a>
+
+        <header class="head head--detail">
+            <ng-container *ngTemplateOutlet="ornament"></ng-container>
+            <p class="eyebrow">Oremus</p>
+            <h1 class="head__title">{{ prayer.nome }}</h1>
+        </header>
+
+        <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Idioma da oração">
+                <button type="button" class="segmented__both" [class.active]="view === 'ambos'"
+                    [attr.aria-pressed]="view === 'ambos'" (click)="setView('ambos')">Lado a lado</button>
+                <button type="button" [class.active]="view === 'pt'" [attr.aria-pressed]="view === 'pt'"
+                    (click)="setView('pt')">Português</button>
+                <button type="button" [class.active]="view === 'la'" [attr.aria-pressed]="view === 'la'"
+                    (click)="setView('la')">Latim</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Tamanho do texto">
+                <button type="button" (click)="changeFont(-1)" [disabled]="fontStep === 0"
+                    aria-label="Diminuir o texto">A−</button>
+                <button type="button" (click)="changeFont(1)" [disabled]="fontStep === fontSizes.length - 1"
+                    aria-label="Aumentar o texto">A+</button>
+            </div>
+        </div>
+
+        <div class="page" [class.page--single]="view !== 'ambos'" [style.--prayer-size]="fontSizes[fontStep]">
+            <section *ngIf="view !== 'la'" class="page__column page__column--pt" lang="pt-BR">
+                <h2 class="page__label">Português</h2>
+                <div class="page__text">
+                    <p *ngFor="let verso of prayer.versos" class="verse" [class.verse--gap]="!verso">{{ verso }}</p>
+                </div>
+            </section>
+
+            <section *ngIf="view !== 'pt'" class="page__column page__column--la" lang="la">
+                <h2 class="page__label">Latine</h2>
+                <div class="page__text">
+                    <p *ngFor="let verso of prayer.versosLatim" class="verse" [class.verse--gap]="!verso">{{ verso }}</p>
+                </div>
+            </section>
+        </div>
+
+        <nav class="pager" aria-label="Outras orações">
+            <a *ngIf="previousPrayer as previous" class="pager__link" [routerLink]="[]"
+                [queryParams]="{ oracao: previous.id }">
+                <span class="pager__hint"><span class="arrow arrow--left"></span> Anterior</span>
+                <span class="pager__name">{{ previous.nome }}</span>
+            </a>
+            <a *ngIf="nextPrayer as next" class="pager__link pager__link--next" [routerLink]="[]"
+                [queryParams]="{ oracao: next.id }">
+                <span class="pager__hint">Próxima <span class="arrow"></span></span>
+                <span class="pager__name">{{ next.nome }}</span>
+            </a>
+        </nav>
+    </article>
 </div>
