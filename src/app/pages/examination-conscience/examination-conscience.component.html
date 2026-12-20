@@ -1,20 +1,74 @@
-<div class="container py-4">
-    <div class="d-flex mb-5 justify-content-center align-items-center flex-column">
-        <h2 class="text-center mb-0">Exame de Consciência</h2>
-        <p class="mb-0 text-center">Reserve um momento de silêncio, examine sua consciência diante de Deus
-            com verdade e humildade.</p>
+<div class="exam">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Miserere mei, Deus</p>
+        <h1 class="head__title">Exame de Consciência</h1>
+        <p class="head__lead">
+            Reserve um momento de silêncio, examine sua consciência diante de Deus com verdade e humildade.
+        </p>
+    </header>
+
+    <!-- Barra de apoio -->
+    <div class="toolbar">
+        <p class="toolbar__count" aria-live="polite">
+            <strong>{{ marked.size }}</strong>
+            {{ marked.size === 1 ? 'pergunta marcada' : 'perguntas marcadas' }}
+        </p>
+
+        <div class="toolbar__actions">
+            <button type="button" class="toolbar__btn" (click)="clearMarks()" [disabled]="!marked.size">Limpar</button>
+            <button type="button" class="toolbar__btn" (click)="toggleAll()">
+                {{ allOpen ? 'Recolher todos' : 'Abrir todos' }}
+            </button>
+        </div>
     </div>
 
-    <div *ngFor="let item of examination" class="card mb-4 shadow-sm">
-        <div class="card-header bg-dark text-white">
-            <h5 class="mb-0">{{ item.title }} — {{ item.reference }}</h5>
-        </div>
-        <div class="card-body">
-            <ul class="list-group list-group-flush">
-                <li *ngFor="let question of item.questions" class="list-group-item">
-                    {{ question }}
+    <p class="note">
+        Marque as perguntas que quiser lembrar na Confissão. As marcações ficam só nesta tela: nada é salvo nem
+        enviado, e tudo some ao sair da página.
+    </p>
+
+    <!-- Mandamentos -->
+    <section *ngFor="let item of examination; let i = index" class="item" [class.item--open]="open.has(i)"
+        [style.animation-delay.ms]="150 + i * 55">
+        <h2 class="item__heading">
+            <button type="button" class="item__button" (click)="toggle(i)" [attr.aria-expanded]="open.has(i)"
+                [attr.aria-controls]="'mandamento-' + i">
+                <span class="item__numeral" aria-hidden="true">{{ numerals[i] }}</span>
+                <span class="item__titles">
+                    <span class="item__label">{{ item.title }}</span>
+                    <span class="item__reference">{{ item.reference }}</span>
+                </span>
+                <span *ngIf="countMarked(i) as count" class="item__count"
+                    [attr.aria-label]="count + (count === 1 ? ' marcada' : ' marcadas')">{{ count }}</span>
+                <i class="fa-solid fa-angle-down item__caret" aria-hidden="true"></i>
+            </button>
+        </h2>
+
+        <div class="item__panel" [id]="'mandamento-' + i" [attr.inert]="open.has(i) ? null : ''">
+            <ul class="item__questions">
+                <li *ngFor="let question of item.questions; let j = index">
+                    <label class="question" [class.question--marked]="isMarked(i, j)">
+                        <input type="checkbox" [checked]="isMarked(i, j)" (change)="toggleMark(i, j)">
+                        <span class="question__box" aria-hidden="true"></span>
+                        <span class="question__text">{{ question }}</span>
+                    </label>
                 </li>
             </ul>
         </div>
-    </div>
+    </section>
+
+    <!-- Depois do exame -->
+    <aside class="after">
+        <p class="eyebrow">Depois do exame</p>
+        <p class="after__text">
+            Arrependa-se de coração, proponha-se a não pecar mais e procure um sacerdote para o sacramento da
+            Confissão.
+        </p>
+        <a class="after__link" routerLink="/oracoes">Rezar o Ato de Contrição</a>
+    </aside>
 </div>
