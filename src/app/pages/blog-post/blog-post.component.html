@@ -1,15 +1,67 @@
-<div class="container my-3">
-    <app-loader *ngIf="!loadedAll" class="w-100 d-flex justify-content-center my-3"></app-loader>
+<div class="progress" aria-hidden="true" [style.transform]="'scaleX(' + progress + ')'"></div>
 
-    <div *ngIf="loadedAll && post">
-        <h1 class="text-center mb-2">{{ post.titulo }}</h1>
-        <div class="d-flex align-items-center justify-content-center w-100">
-            <h5 class="text-center subtitle mb-4">{{ post.subtitulo }}</h5>
-        </div>
-        <p class="text-center mb-1">
-            <small>Por {{ post.autor }} — {{ post.data_postagem | date:'dd/MM/yyyy' }}</small>
-        </p>
+<div class="article">
+    <a class="article__back" routerLink="/blog"><span class="arrow arrow--left"></span> Blog</a>
 
-        <div class="mt-4 ql-editor content-blog" [innerHTML]="safePostHtml"></div>
+    <!-- Carregando -->
+    <div *ngIf="!loadedAll" class="skeleton" aria-busy="true" aria-label="Carregando o artigo">
+        <span class="sk sk--title"></span>
+        <span class="sk sk--subtitle"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line"></span>
+        <span class="sk sk--line sk--short"></span>
     </div>
+
+    <div *ngIf="loadedAll && !post" class="message" role="alert">
+        <p>Não foi possível encontrar este artigo.</p>
+        <a class="message__link" routerLink="/blog">Ver todos os artigos</a>
+    </div>
+
+    <article *ngIf="loadedAll && post">
+        <header class="head">
+            <p class="eyebrow">{{ categoryName || 'Artigo' }}</p>
+            <h1 class="head__title">{{ post.titulo }}</h1>
+            <p *ngIf="post.subtitulo" class="head__subtitle">{{ post.subtitulo }}</p>
+
+            <p class="head__meta">
+                <span>Por {{ post.autor }}</span>
+                <span>{{ post.data_postagem | date:"d 'de' MMMM 'de' y" }}</span>
+                <span *ngIf="readingMinutes">{{ readingMinutes }} min de leitura</span>
+            </p>
+
+            <div class="ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 22" focusable="false">
+                    <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                </svg>
+            </div>
+        </header>
+
+        <div class="tools">
+            <div class="segmented" role="group" aria-label="Tamanho do texto">
+                <button type="button" (click)="changeFont(-1)" [disabled]="fontStep === 0"
+                    aria-label="Diminuir o texto">A−</button>
+                <button type="button" (click)="changeFont(1)" [disabled]="fontStep === fontSizes.length - 1"
+                    aria-label="Aumentar o texto">A+</button>
+            </div>
+        </div>
+
+        <div *ngIf="safePostHtml" class="ql-editor content-lectio content-blog"
+            [style.--lectio-size]="fontSizes[fontStep]" [innerHTML]="safePostHtml"></div>
+
+        <footer class="foot">
+            <div class="ornament" aria-hidden="true">
+                <svg viewBox="0 0 24 22" focusable="false">
+                    <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+                </svg>
+            </div>
+
+            <div class="foot__actions">
+                <button type="button" class="btn-ghost" (click)="copyLink()" aria-live="polite">
+                    {{ copied ? 'Link copiado' : 'Copiar link' }}
+                </button>
+                <a class="btn-gold" routerLink="/blog">Mais artigos</a>
+            </div>
+        </footer>
+    </article>
 </div>
