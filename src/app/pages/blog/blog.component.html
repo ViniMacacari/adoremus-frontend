@@ -1,51 +1,99 @@
-<app-loader *ngIf="!allLoaded" class="w-100 d-flex justify-content-center mt-3"></app-loader>
+<div class="blog">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Fides quaerens intellectum</p>
+        <h1 class="head__title">Blog</h1>
+        <p class="head__lead">
+            Reflexões e artigos que protegem a fé católica com base no Magistério, na Sagrada Tradição e nas
+            Escrituras.
+        </p>
+    </header>
 
-<div *ngIf="allLoaded" class="selected-prayer container mt-3">
-    <h2 class="w-100 text-center my-3">Blog - Página Inicial</h2>
+    <!-- Busca e categorias -->
+    <div class="filters">
+        <div class="search">
+            <i class="fa-solid fa-magnifying-glass search__icon" aria-hidden="true"></i>
+            <input #searchInput type="search" class="search__input" placeholder="Buscar artigo pelo título"
+                [value]="searchTerm" (input)="onSearchInput(searchInput.value)"
+                (keydown.enter)="onSearchInput(searchInput.value, true)" aria-label="Buscar artigo pelo título"
+                autocomplete="off">
+            <button *ngIf="searchTerm" type="button" class="search__clear"
+                (click)="searchInput.value = ''; onSearchInput('', true); searchInput.focus()"
+                aria-label="Limpar busca">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
 
-    <div class="categories">
-        <div *ngFor="let category of categories" class="category mx-2 mb-3"
-            [class.active]="selectedCategoryId === category.id_categoria"
-            (click)="filterByCategory(category.id_categoria)">
-            <a class="primary pointer">{{ category.nome_categoria }}</a>
+        <div *ngIf="categories.length" class="chips" role="group" aria-label="Filtrar por categoria">
+            <button type="button" class="chip" [class.chip--active]="selectedCategoryId === null"
+                [attr.aria-pressed]="selectedCategoryId === null" (click)="filterByCategory(null)">Todos</button>
+            <button *ngFor="let category of categories" type="button" class="chip"
+                [class.chip--active]="selectedCategoryId === category.id_categoria"
+                [attr.aria-pressed]="selectedCategoryId === category.id_categoria"
+                (click)="filterByCategory(category.id_categoria)">{{ category.nome_categoria }}</button>
         </div>
     </div>
 
-    <div class="d-flex align-items-center justify-content-center w-100">
-        <div class="search-blog" [class.active]="searchActive" (click)="activateSearch()">
-            <input #searchInput type="text" [(ngModel)]="searchTerm" (keydown.enter)="onSearch()"
-                (blur)="deactivateSearch()">
-            <i class="fa-solid fa-magnifying-glass" (click)="onSearch()"></i>
-        </div>
+    <!-- Carregando -->
+    <div *ngIf="!allLoaded" class="skeleton" aria-busy="true" aria-label="Carregando os artigos">
+        <span *ngFor="let item of skeletons" class="sk"></span>
     </div>
 
-    <div class="posts h-100 mt-4">
-        <div *ngFor="let post of posts" class="post pointer m-3 mb-3" (click)="goToPost(post.slug)">
-            <h3 class="post-title light pointer">{{ post.titulo }}</h3>
-            <h5 class="post-subtitle pointer">{{ post.subtitulo }}</h5>
-            <p class="post-content pointer">{{ post.resumo }}</p>
-            <div class="post-meta mt-2 pointer">
-                <span class="author pointer">Por {{ post.autor }}</span>
-                <span class="date pointer">{{ post.data_postagem | date:'dd/MM/yyyy HH:mm' }}</span>
-            </div>
+    <div *ngIf="allLoaded" class="list" [class.list--loading]="loading">
+        <!-- Artigos -->
+        <a *ngFor="let post of posts; let i = index; trackBy: trackBySlug" class="post"
+            [class.post--featured]="i === 0 && featuredFirst" [routerLink]="['/blog', post.slug]"
+            [style.view-transition-name]="'blog-post-' + post.id">
+            <p class="post__meta">
+                <span *ngIf="categoryNames[post.categoria]" class="post__category">{{ categoryNames[post.categoria] }}</span>
+                <span>{{ post.data_postagem | date:"d 'de' MMMM 'de' y" }}</span>
+            </p>
+            <h2 class="post__title">{{ post.titulo }}</h2>
+            <p class="post__subtitle">{{ post.subtitulo }}</p>
+            <p class="post__text">{{ post.resumo }}</p>
+            <p class="post__foot">
+                <span class="post__author">Por {{ post.autor }}</span>
+                <span class="post__go" aria-hidden="true">Ler artigo <span class="arrow"></span></span>
+            </p>
+        </a>
+
+        <div *ngIf="!posts.length" class="message" role="status">
+            <p>
+                {{ failed
+                ? 'Não foi possível carregar os artigos. Tente novamente em instantes.'
+                : (hasFilters ? 'Nenhum artigo encontrado com esse filtro.' : 'Nenhum artigo publicado ainda.') }}
+            </p>
+            <button *ngIf="hasFilters && !failed" type="button" class="message__clear" (click)="clearFilters()">
+                Limpar filtros
+            </button>
         </div>
-    </div>
 
-    <div class="pagination my-3" *ngIf="totalPages > 1">
-        <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">«</button>
+        <!-- Paginação -->
+        <nav *ngIf="totalPages > 1" class="pagination" aria-label="Páginas">
+            <button type="button" class="page page--arrow" (click)="changePage(currentPage - 1)"
+                [disabled]="currentPage === 1" aria-label="Página anterior">
+                <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            </button>
 
-        <button *ngIf="pagesToShow[0] > 1" (click)="changePage(1)">1</button>
-        <span *ngIf="pagesToShow[0] > 2">...</span>
+            <button *ngIf="pagesToShow[0] > 1" type="button" class="page" (click)="changePage(1)">1</button>
+            <span *ngIf="pagesToShow[0] > 2" class="page__gap" aria-hidden="true">…</span>
 
-        <button *ngFor="let p of pagesToShow" [class.active]="p === currentPage" (click)="changePage(p)">
-            {{ p }}
-        </button>
+            <button *ngFor="let p of pagesToShow" type="button" class="page" [class.page--active]="p === currentPage"
+                [attr.aria-current]="p === currentPage ? 'page' : null" (click)="changePage(p)">{{ p }}</button>
 
-        <span *ngIf="pagesToShow[pagesToShow.length - 1] < totalPages - 1">...</span>
-        <button *ngIf="pagesToShow[pagesToShow.length - 1] < totalPages" (click)="changePage(totalPages)">
-            {{ totalPages }}
-        </button>
+            <span *ngIf="pagesToShow[pagesToShow.length - 1] < totalPages - 1" class="page__gap"
+                aria-hidden="true">…</span>
+            <button *ngIf="pagesToShow[pagesToShow.length - 1] < totalPages" type="button" class="page"
+                (click)="changePage(totalPages)">{{ totalPages }}</button>
 
-        <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">»</button>
+            <button type="button" class="page page--arrow" (click)="changePage(currentPage + 1)"
+                [disabled]="currentPage === totalPages" aria-label="Próxima página">
+                <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            </button>
+        </nav>
     </div>
 </div>
