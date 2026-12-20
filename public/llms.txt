@@ -1,0 +1,61 @@
+# Adoremus
+
+> Site católico em português, fiel ao Magistério da Igreja: liturgia diária, calendário litúrgico do Brasil (CNBB), Liturgia das Horas, missal, orações em português e latim, santos e artigos de doutrina. Gratuito, sem anúncios, mantido por um leigo (Vinícius Macacari).
+
+Este arquivo foi gerado em 2026-12-20. As páginas do site são HTML estático; os dados que mudam todo dia (liturgia, horas, lectio) são carregados da API pública, que pode ser lida diretamente.
+
+## Páginas
+
+- [Início](https://www.adoremus.com.br): Liturgia do dia, práticas de oração e os artigos mais recentes.
+- [Calendário Litúrgico](https://www.adoremus.com.br/ano-liturgico): Calendário litúrgico do Brasil (CNBB): celebrações, tempos e dias de preceito.
+- [Lectio Divina](https://www.adoremus.com.br/lectio-divina): Evangelho do dia com uma reflexão.
+- [Liturgia das Horas](https://www.adoremus.com.br/liturgia-das-horas): Ofício de Leituras, Laudes, horas médias, Vésperas e Completas, em português e latim.
+- [Missal Romano](https://www.adoremus.com.br/missal): Ordinário da Missa (Rito Ordinário), em português e latim.
+- [Orações](https://www.adoremus.com.br/oracoes): Orações centrais da fé católica, em português e latim.
+- [Exame de Consciência](https://www.adoremus.com.br/exame-de-consciencia): Perguntas pelos dez mandamentos, para preparar a Confissão.
+- [Santos](https://www.adoremus.com.br/santos): Lista de santos, com a vida de cada um.
+- [Blog](https://www.adoremus.com.br/blog): Artigos de doutrina, liturgia e vida cristã.
+- [API](https://www.adoremus.com.br/api): Apresentação da API pública e gratuita.
+- [Documentação da API](https://www.adoremus.com.br/api/documentacao): Todas as rotas da API, com parâmetros e exemplos.
+- [Sobre](https://www.adoremus.com.br/sobre): O que é o Adoremus e quem o mantém.
+- [Mais opções](https://www.adoremus.com.br/mais): Atalhos para todas as seções.
+
+## Artigos do blog
+
+Texto completo de todos os artigos, num arquivo só: https://www.adoremus.com.br/llms-full.txt
+
+- [Aborto: um erro de princípio que ceifa a vida de inocentes](https://www.adoremus.com.br/blog/aborto-um-erro-de-principio-que-ceifa-a-vida-de-inocentes) (2025-11-06): Sob a ótica católica, o aborto é abominável. Por que, então, a sociedade continua a defendê-lo?
+- [Amar a Deus sobre todas as coisas: temos seguido esse mandamento?](https://www.adoremus.com.br/blog/amar-a-deus-sobre-todas-as-coisas-temos-seguido-esse-mandamento) (2025-11-06): Nossos planos, nosso cotidiano e a nossa vida está mesmo tendo Cristo como fim último, ou apenas meio de resultados?
+- [Dois pesos duas medidas: a "luta" contra o latim litúrgico](https://www.adoremus.com.br/blog/dois-pesos-duas-medidas-a-luta-contra-o-latim-liturgico) (2025-11-05): Abusos litúrgicos não são combatidos, mas e uma missa celebrada? Entenda o que ocorre atualmente na liturgia.
+- [Pastoralidade: o diálogo impossível com o mal](https://www.adoremus.com.br/blog/pastoralidade-o-dialogo-impossivel-com-o-mal) (2025-10-23): O mal não quer diálogo, apenas infiltração e destruição sutil.
+- [Aborto: o pecado aplaudido por satanás](https://www.adoremus.com.br/blog/aborto-o-pecado-aplaudido-por-satanas) (2025-10-17): Uma sociedade doente que visa a desumanização do bebê.
+- [Democracia: o novo deus do homem moderno](https://www.adoremus.com.br/blog/democracia-o-novo-deus-do-homem-moderno) (2025-10-10): Um modelo político pode se tornar intocável e quase "imaculado" na sociedade?
+- [Desencorajamento do estudo filosófico: o silêncio da razão](https://www.adoremus.com.br/blog/desencorajamento-do-estudo-filosofico-o-silencio-da-razao) (2025-10-09): A raiz de uma sociedade incapaz de pensar por si mesma e submissa ao próprio prazer.
+- [Novus Ordo: em defesa do rito de São Paulo VI](https://www.adoremus.com.br/blog/novus-ordo-em-defesa-do-rito-de-sao-paulo-vi) (2025-09-19): Rito de Paulo VI ou de Pio V? Este não deve ser o foco de nosso coração.
+- [Pastoralidade: a relativização da doutrina](https://www.adoremus.com.br/blog/pastoralidade-a-relativizacao-da-doutrina) (2025-09-18): Progressismo e a abertura ao pecado, não ao pecador. Como adentraram a Igreja?
+- [Catolicismo e a sociedade: a necessidade da Doutrina Social da Igreja](https://www.adoremus.com.br/blog/catolicismo-e-a-sociedade-a-necessidade-da-doutrina-social-da-igreja) (2025-09-15): O olhar da Doutrina Social da Igreja diante das desigualdades e do cenário político brasileiro.
+- [Abusos litúrgicos: devemos tolerar a todo custo?](https://www.adoremus.com.br/blog/abusos-liturgicos-devemos-tolerar-a-todo-custo) (2025-08-21): As feridas abertas pelos abusos litúrgicos dentro da Santa Missa e suas consequências.
+- [A eucaristia é verdadeiro corpo e verdadeiro sangue.](https://www.adoremus.com.br/blog/a-eucaristia-e-verdadeiro-corpo-e-verdadeiro-sangue) (2025-08-20): A diferença entre substância e acidente: a chave para o entendimento do mistério da transubstanciação.
+- [Castidade: A liberdade da escolha por amor a Cristo.](https://www.adoremus.com.br/blog/castidade-a-liberdade-da-escolha-por-amor-a-cristo) (2025-08-19): Entenda a castidade como um grande 'Sim' a Deus, não como uma prisão impossível.
+- [Contrição perfeita, o que precisamos saber?](https://www.adoremus.com.br/blog/contricao-perfeita-o-que-precisamos-saber) (2025-08-14): Um exame de consciência bem feito, uma oração sincera e o desejo de mudança, tudo pelo amor de Cristo.
+- [Externalização da fé, como devemos nos comportar?](https://www.adoremus.com.br/blog/externalizacao-da-fe-como-devemos-nos-comportar) (2025-08-14): Não deixe que o medo do julgamento e opinião alheia tirem de você a oportunidade de expressar o amor de Cristo.
+- [Guardai a fé, hoje e sempre. O mal não prevalecerá!](https://www.adoremus.com.br/blog/guardai-a-fe-hoje-e-sempre-o-mal-nao-prevalecera) (2025-08-13): Abusos e polêmicas da CNBB, que ecoam em escândalo nos fiéis: o que essas atitudes refletem na fé do Brasil?
+
+## Conteúdo sempre atualizado pela API
+
+A API é pública, só de leitura, responde JSON e não exige cadastro (limite: 100 requisições por minuto por IP). Documentação: https://www.adoremus.com.br/api/documentacao
+
+- Liturgia de hoje: https://api.adoremus.com.br/liturgia/calendario/hoje
+- Leituras e Evangelho do dia: https://api.adoremus.com.br/liturgia/evangelho?locale=br
+- Calendário de um mês: https://api.adoremus.com.br/liturgia/calendario/{ano}/{mes}
+- Liturgia das Horas de um dia: https://api.adoremus.com.br/liturgia/das-horas/{ano}/{mes}/{dia}?lang=pt_BR
+- Orações (português e latim): https://api.adoremus.com.br/oracoes/todas
+- Ordinário da Missa: https://api.adoremus.com.br/missal/ordinario
+- Mistérios do Rosário: https://api.adoremus.com.br/rosario/misterios
+- Santos (paginado; filtro por nome): https://api.adoremus.com.br/pessoas/santos?pagina=1
+- Lista de artigos do blog (paginada): https://api.adoremus.com.br/blog/postagens?page=1
+- Um artigo do blog, com o texto completo em HTML no campo "conteudo": https://api.adoremus.com.br/blog/postagens/{slug}
+
+## Outros sites do projeto
+
+- [Santo Terço](https://terco.adoremus.com.br): Terço Mariano, Rosário, Terço da Misericórdia e Terço do Amor.
