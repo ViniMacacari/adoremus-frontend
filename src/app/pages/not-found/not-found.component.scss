@@ -1,26 +1,203 @@
-.lottie-container {
-    max-width: 100px;
-    max-height: 100px;
-    width: 100%;
-    height: 100%;
+@use '../../styles/theme' as *;
+
+:host {
+    display: block;
 }
 
-p,
-h4 {
+.lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 0 88px;
+    text-align: center;
+
+    @media (max-width: 768px) {
+        padding: 24px 0 64px;
+    }
+}
+
+a {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.ornament {
+    @include ornament;
+    margin: 6px 0 22px;
+    animation: fade-in 1s ease 0.5s both;
+}
+
+.eyebrow {
+    @include eyebrow;
+    margin: 0 0 12px;
+    animation: rise-in 0.8s $ease-out 0.5s both;
+}
+
+// O "404", com a animação no lugar do zero
+.lost__code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 2vw, 18px);
+
     margin: 0;
+    cursor: default;
+
+    .lost__digit {
+        font-family: 'Caudex Bold', serif;
+        font-size: clamp(6rem, 24vw, 13rem);
+        line-height: 1;
+
+        color: transparent;
+        background: linear-gradient(100deg, #a8893f 0%, $gold-bright 30%, #fff6dc 48%, $gold-bright 64%, #a8893f 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+
+        animation: rise-in 0.9s $ease-out both, sheen 7s ease-in-out 1.2s infinite;
+
+        &:last-child {
+            animation-delay: 0.24s, 1.5s;
+        }
+    }
 }
 
-button {
-    height: 35px !important;
-    width: 250px !important;
+.lost__figure {
+    display: block;
+    width: clamp(120px, 34vw, 240px);
+    height: clamp(120px, 34vw, 240px);
+    overflow: hidden;
 
-    transform: scale(0.8);
+    animation: rise-in 0.9s $ease-out 0.12s both;
 }
 
-@media (max-width: 768px) {
-    .lottie-container {
-        max-width: 80px;
-        max-height: 80px;
-        margin: 0 auto;
+.lost__title {
+    margin: 0;
+
+    font-size: clamp(1.8rem, 4.4vw, 2.8rem);
+    line-height: 1.2;
+    color: $cream;
+
+    animation: rise-in 0.8s $ease-out 0.6s both;
+}
+
+.lost__lead {
+    margin: 14px 0 0;
+
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: $parchment;
+
+    animation: rise-in 0.8s $ease-out 0.7s both;
+}
+
+.lost__verse {
+    margin: 34px 0 0;
+    padding: 0 !important;
+    border: none;
+
+    animation: rise-in 0.8s $ease-out 0.8s both;
+
+    p {
+        margin: 0 0 6px;
+
+        font-family: 'Caudex Italic', 'Caudex Regular', serif;
+        font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+        font-style: normal;
+        line-height: 1.5;
+        color: $cream;
+    }
+
+    cite {
+        font-size: 0.74rem;
+        font-style: normal;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: $gold;
+    }
+}
+
+.lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+
+    animation: rise-in 0.8s $ease-out 0.9s both;
+}
+
+.btn-gold,
+.btn-ghost {
+    @include focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 220px;
+    padding: 13px 28px;
+
+    font-family: 'Caudex Bold', serif;
+    font-size: 0.84rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+
+    border-radius: 2px;
+    transition: transform 0.35s $ease-out, box-shadow 0.35s $ease-out, background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.btn-gold {
+    color: #1b0f08;
+    background: linear-gradient(135deg, #b8953d 0%, $gold-bright 50%, #b8953d 100%);
+    border: 1px solid $gold-bright;
+    box-shadow: 0 8px 26px rgba(200, 169, 81, 0.18);
+
+    &:hover {
+        color: #1b0f08;
+        box-shadow: 0 12px 34px rgba(200, 169, 81, 0.32);
+    }
+}
+
+.btn-ghost {
+    color: $cream;
+    background: rgba(19, 11, 11, 0.35);
+    border: 1px solid rgba(200, 169, 81, 0.55);
+
+    &:hover {
+        color: $gold-bright;
+        background: rgba(200, 169, 81, 0.1);
+        border-color: $gold-bright;
+    }
+}
+
+@keyframes sheen {
+
+    0%,
+    55% {
+        background-position: 100% 0;
+    }
+
+    100% {
+        background-position: -20% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
