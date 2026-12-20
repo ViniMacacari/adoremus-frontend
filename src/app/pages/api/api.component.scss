@@ -72,6 +72,42 @@ button {
     color: $cream;
 }
 
+.head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.btn-ghost {
+    @include focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 30px;
+
+    font-family: 'Caudex Bold', serif;
+    font-size: 0.84rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: $cream;
+
+    background: rgba(19, 11, 11, 0.35);
+    border: 1px solid rgba(200, 169, 81, 0.55);
+    border-radius: 2px;
+
+    transition: transform 0.35s $ease-out, background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+
+    &:hover {
+        color: $gold-bright;
+        background: rgba(200, 169, 81, 0.1);
+        border-color: $gold-bright;
+        transform: translateY(-2px);
+    }
+}
+
 .btn-gold {
     @include focus-ring;
 
