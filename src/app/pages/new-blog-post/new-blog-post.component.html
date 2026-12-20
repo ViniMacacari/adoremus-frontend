@@ -1,38 +1,63 @@
-<div class="container py-4">
-    <h2 class="mb-3 w-100 text-center">Post no blog</h2>
+<form class="form" (ngSubmit)="submit()">
+    <header class="head">
+        <div class="ornament" aria-hidden="true">
+            <svg viewBox="0 0 24 22" focusable="false">
+                <path d="M10 1h4l-1 9 9-1v4l-9-1 1 9h-4l1-9-9 1v-4l9 1z" />
+            </svg>
+        </div>
+        <p class="eyebrow">Blog</p>
+        <h1 class="head__title">Novo post</h1>
+    </header>
 
-    <div class="mb-3">
-        <label>Título</label>
-        <input type="text" [(ngModel)]="title">
+    <div class="panel">
+        <div class="field">
+            <label class="field__label" for="post-title">Título</label>
+            <input id="post-title" class="field__input" type="text" name="title" [(ngModel)]="title" required>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="post-subtitle">Subtítulo</label>
+            <input id="post-subtitle" class="field__input" type="text" name="subtitle" [(ngModel)]="subtitle">
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label class="field__label" for="post-author">Autor</label>
+                <input id="post-author" class="field__input" type="text" name="author" [(ngModel)]="author" required>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="post-category">Categoria</label>
+                <select *ngIf="categories.length" id="post-category" class="field__input" name="category"
+                    [(ngModel)]="category" required>
+                    <option *ngFor="let item of categories" [value]="'' + item.id_categoria">
+                        {{ item.nome_categoria }}
+                    </option>
+                </select>
+                <input *ngIf="!categories.length" id="post-category" class="field__input" type="number"
+                    name="category" [(ngModel)]="category" placeholder="Número da categoria" required>
+            </div>
+        </div>
+
+        <div class="field">
+            <span class="field__label" id="post-content-label">Conteúdo</span>
+            <quill-editor class="editor" name="content" [(ngModel)]="content" style="--editor-height: 520px"
+                aria-labelledby="post-content-label" placeholder="Escreva o artigo aqui"></quill-editor>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn-gold" [disabled]="!canSubmit">
+                <span *ngIf="loading" class="spinner" aria-hidden="true"></span>
+                {{ loading ? 'Publicando…' : 'Publicar' }}
+            </button>
+            <p *ngIf="!canSubmit && !loading" class="actions__hint">
+                Preencha título, autor, categoria e conteúdo para publicar.
+            </p>
+        </div>
+
+        <p *ngIf="success" class="notice" role="status">Post publicado com sucesso.</p>
+        <p *ngIf="errorMessage" class="notice notice--error" role="alert">
+            Não foi possível publicar: {{ errorMessage }}
+        </p>
     </div>
-
-    <div class="mb-3">
-        <label>Sub-título</label>
-        <input type="text" [(ngModel)]="subtitle">
-    </div>
-
-    <div class="mb-3">
-        <label>Autor</label>
-        <input type="text" [(ngModel)]="author">
-    </div>
-
-    <div class="mb-3">
-        <label>Categoria</label>
-        <input type="text" [(ngModel)]="category">
-    </div>
-
-    <div class="mb-5 d-flex flex-column h-100">
-        <label>Conteúdo</label>
-        <quill-editor [(ngModel)]="content" [style]="{height: '1000px'}"></quill-editor>
-    </div>
-
-    <app-button [text]="'Enviar'" (click)="submit()"></app-button>
-
-    <div *ngIf="success" class="alert alert-success mt-3">
-        Post submitted successfully.
-    </div>
-
-    <div *ngIf="errorMessage" class="alert alert-danger mt-3">
-        Error: {{ errorMessage }}
-    </div>
-</div>
+</form>
