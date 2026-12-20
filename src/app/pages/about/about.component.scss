@@ -1,0 +1,264 @@
+@use '../../styles/theme' as *;
+
+:host {
+    display: block;
+}
+
+.about {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 0 88px;
+
+    @media (max-width: 768px) {
+        padding: 32px 0 64px;
+    }
+}
+
+a {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+// ---------- Cabeçalho ----------
+
+.ornament {
+    @include ornament;
+    margin-bottom: 22px;
+}
+
+.eyebrow {
+    @include eyebrow;
+    margin: 0 0 14px;
+}
+
+.head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    margin-bottom: 40px;
+    animation: rise-in 0.8s $ease-out both;
+}
+
+.head__title {
+    margin: 0;
+
+    font-size: clamp(2rem, 4.4vw, 3.2rem);
+    line-height: 1.15;
+    color: $cream;
+}
+
+.head__lead {
+    margin: 16px 0 0;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: $parchment;
+}
+
+// ---------- Resumo ----------
+
+.pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+
+    border-top: 1px solid $hairline;
+    border-bottom: 1px solid $hairline;
+
+    animation: rise-in 0.8s $ease-out 0.12s both;
+
+    @media (max-width: 640px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    padding: 22px 14px;
+    text-align: center;
+
+    &:not(:last-child) {
+        border-right: 1px solid $hairline;
+    }
+
+    @media (max-width: 640px) {
+        &:not(:last-child) {
+            border-right: none;
+            border-bottom: 1px solid $hairline;
+        }
+    }
+}
+
+.pillar__title {
+    font-family: 'Caudex Bold', serif;
+    font-size: 1.12rem;
+    color: $gold-bright;
+}
+
+.pillar__text {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: $parchment;
+}
+
+// ---------- Blocos ----------
+
+.block {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 48px;
+
+    padding: 44px 0;
+    border-bottom: 1px solid rgba(173, 168, 134, 0.12);
+
+    &--first {
+        animation: rise-in 0.8s $ease-out 0.2s both;
+    }
+
+    @media (max-width: 768px) {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 34px 0;
+    }
+}
+
+.block__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    @media (min-width: 769px) {
+        position: sticky;
+        top: 90px;
+    }
+}
+
+.block__numeral {
+    font-size: 0.82rem;
+    letter-spacing: 0.3em;
+    color: $gold;
+}
+
+.block__title {
+    margin: 0;
+
+    font-size: 1.5rem;
+    line-height: 1.25;
+    color: $cream;
+}
+
+.block__body p {
+    margin: 0 0 1.1em;
+
+    font-size: 1.08rem;
+    line-height: 1.85;
+    color: $parchment;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+// Capitular no primeiro bloco, como nos missais antigos
+.block--first .block__body p:first-child::first-letter {
+    float: left;
+    margin: 6px 12px 0 0;
+
+    font-family: 'Cloister', 'Caudex Bold', serif;
+    font-size: 4.2rem;
+    line-height: 0.8;
+    color: $gold;
+}
+
+// ---------- Fecho ----------
+
+.closing {
+    margin-top: 56px;
+    text-align: center;
+}
+
+.closing__line {
+    margin: 0 0 6px;
+
+    font-family: 'Caudex Italic', 'Caudex Regular', serif;
+    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+    line-height: 1.6;
+    color: $cream;
+}
+
+.closing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 36px;
+}
+
+.btn-gold,
+.btn-ghost {
+    @include focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 200px;
+    padding: 13px 28px;
+
+    font-family: 'Caudex Bold', serif;
+    font-size: 0.84rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+
+    border-radius: 2px;
+    transition: transform 0.35s $ease-out, box-shadow 0.35s $ease-out, background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.btn-gold {
+    color: #1b0f08;
+    background: linear-gradient(135deg, #b8953d 0%, $gold-bright 50%, #b8953d 100%);
+    border: 1px solid $gold-bright;
+    box-shadow: 0 8px 26px rgba(200, 169, 81, 0.18);
+
+    &:hover {
+        color: #1b0f08;
+        box-shadow: 0 12px 34px rgba(200, 169, 81, 0.32);
+    }
+}
+
+.btn-ghost {
+    color: $cream;
+    background: rgba(19, 11, 11, 0.35);
+    border: 1px solid rgba(200, 169, 81, 0.55);
+
+    &:hover {
+        color: $gold-bright;
+        background: rgba(200, 169, 81, 0.1);
+        border-color: $gold-bright;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+    }
+}
